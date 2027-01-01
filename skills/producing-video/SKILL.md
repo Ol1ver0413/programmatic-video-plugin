@@ -1,36 +1,42 @@
 ---
 name: producing-video
-description: 准备干净透明素材、调用 60fps 混合渲染与视听原语库编排动画、配置多轨 SFX 混音并在本地看片台实时迭代。
+description: 一键切图抠图、提取鼓点与人声分段、调用 60fps 混合渲染原语编排动画、配置多轨 SFX 并在本地看片台迭代直至母带导出。
 ---
 
-# 制作与快速迭代
+# 制作、迭代与最终导出
 
 完整原语与 CLI 见 [视听武器库](../using-programmatic-video/references/arsenal.md) 与 [工具约定](../using-programmatic-video/references/toolkit.md)。
 
-## 1. 精简出图与一键干净抠图
+## 1. 角色神韵优先 + 一键切图抠图
 
-- **先验后铺**：先出 1 张核心角色风格图确认画风、描边与身份辨识度，再批量补齐其余资产。需要批量图集策略时按需查 [素材复用参考](references/asset-reuse.md)。
-- **优先独立高清 PNG + 批量抠图**：半身大表情、关键道具与专属构图直接生单图，用 `matte` 批量边缘泛洪去底并保留内部高光/白眼珠：
+- **先验后铺**：先出 1 张核心角色风格图确认画风、描边与身份辨识度（真人/角色必须神似本人，拒绝动物或符号敷衍替代），确认后再批量补齐其余动作与配角。
+- **拼图一步切片 + 抠图 + 去白边 + 裁空白**：画 3×2 或 4×2 姿态拼图后，直接用 `slice` 一次搞定（自动输出每格白边残余检测 `halo_edge_pixels`）：
+  ```sh
+  programmatic-video slice --input sheets/moves.png --grid 4x2 \
+    --names cash,tape,watch,keys,hose,stamp,shovel,shrug \
+    --out assets/poses --matte --trim --force
+  ```
+- **独立单图批量抠图**：
   ```sh
   programmatic-video matte --dir assets/raw --out assets/poses --trim --force
   ```
-- **用图集时**：用 `programmatic-video atlas` 校准区域与统一参考高度，避免姿态切换时人物忽大忽小。
-- **跨视频资产复用**：通用背景、常驻配角表情与音效包可跨作品复用，只新画本歌专属主角与新道具。
+- **用图集时**：用 `programmatic-video atlas` 校准区域与统一参考高度。需要跨项目资产管理时查 [asset-reuse.md](references/asset-reuse.md)。
 
-## 2. 60fps 混合编排与多轨 SFX
+## 2. 60fps 混合编排、人声卡点与多轨 SFX
 
-- 新工程默认 `1280×720@60fps`（竖屏 `--preset vertical` 为 `720×1280@60fps`），通过 `project.theme` 设定当前歌曲的色板与字幕风格。
-- 在 `src/scenes.js` 中直接组合 `src/drawing.js` 导出的原语：`drawBackdrop` / `drawCrispSprite` / `stagePopIn` / `beatScale` / `hitStopTime` / `shockwaveRing` / `pixelSparkles` / `drawTrailArc` / `knockbackTransform` / `speedLines` / `drawSpeechBubble` / `drawTag` / `drawHpBar` / `drawRhythmMeter` / `drawViewfinder`。
-- 运行 `programmatic-video sfx --out assets/sfx` 获取基础占位音效（或放真实 Foley WAV），写入 `project.json` 的 `sfx` 数组。
+- 运行 `programmatic-video beats --input clip.wav --out assets/audio/beats.json` 获取 `beats`、`strong_beats` 以及 `phrases`（人声/能量乐句起止窗口），字幕和砸拍切镜紧贴实际人声与重拍，避免集体晚 0.25 秒。
+- 在 `src/scenes.js` 组合 `src/drawing.js` 原语：`drawBackdrop` / `drawCrispSprite` / `stagePopIn` / `beatPulse` / `hitStopTime` / `shockwaveRing` / `pixelSparkles` / `drawTrailArc` / `knockbackTransform` / `squashStretch` / `speedLines` / `drawSpeechBubble` / `drawTag` / `drawHpBar` / `drawRhythmMeter` / `drawViewfinder`。
+- 运行 `programmatic-video sfx --out assets/sfx` 获取基础音效包，写入 `project.json` 的 `sfx` 数组。
 
-## 3. 实时看片与极速小样
+## 3. 实时看片、审片打磨与母带交付
 
-- 启动 60fps 带原曲+SFX 的本地看片台，支持点击场景跳转、`L` 键单镜循环、`S` 键 0.5x 慢放、`M` 键暂停记时间点并一键复制反馈：
+- **60fps 带声看片台**：支持点击分镜快跳、`L` 单镜循环、`S` 0.5x/1x 变速、`M` 键一键记时间点反馈：
   ```sh
   programmatic-video preview --project "<project>"
   ```
-- 需要发给外部看局部 MP4 时，用 `draft` 极速导出（自动降分辨率提速）：
+- **极速小样**：`programmatic-video render --project "<project>" --scene "<id>" --profile draft`
+- **正式母带导出（含多轨 SFX 混音 + 广播级 `-12 LUFS` 响度母带）**：
   ```sh
-  programmatic-video render --project "<project>" --scene "<id>" --profile draft
+  programmatic-video render --project "<project>" --master --no-stills
   ```
-- 迭代满意后进入 [finishing-video](../finishing-video/SKILL.md) 导出最终成片。
+- **导出后立即进入 [reviewing-video](../reviewing-video/SKILL.md)**：跑 `validate --input output/video.mp4 --audit`（含全帧解码、字体缺字豆腐块检查、贴图白边检查）+ `frames --input output/video.mp4` 抽帧，交给 **Review + Taste Critic** 终审过关再交付。

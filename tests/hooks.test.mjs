@@ -43,7 +43,7 @@ test('host manifests stay versioned together and every stage reference resolves'
   assert.equal(codex.hooks, './hooks/hooks.json');
   const config = JSON.parse(await readFile(new URL('../hooks/hooks.json', import.meta.url), 'utf8'));
   assert.match(config.hooks.SessionStart[0].hooks[0].command, /node .*session-start\.mjs/);
-  for(const stage of ['using-programmatic-video', 'brainstorming', 'writing-plans', 'producing-video', 'reviewing-video', 'finishing-video']) {
+  for(const stage of ['using-programmatic-video', 'producing-video', 'reviewing-video']) {
     const location = new URL(`../skills/${stage}/SKILL.md`, import.meta.url);
     const contents = await readFile(location, 'utf8');
     for(const match of contents.matchAll(/\]\(([^)]+\.md)\)/g)) await readFile(new URL(match[1], location), 'utf8');

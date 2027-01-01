@@ -37,20 +37,43 @@ export function activeSfx(project, start, end, root = null) {
     );
 }
 
-export function buildAudioMixArgs(root, project, range, { videoOnly = false } = {}) {
+export function buildAudioMixArgs(
+  root,
+  project,
+  range,
+  { videoOnly = false, master = false } = {},
+) {
   if (videoOnly) return { hasAudio: false, inputs: [], filterArgs: [], mapArgs: ['-an'] };
   const hasMain = project.audio !== null && project.audio !== undefined;
   const sfxCues = activeSfx(project, range.start, range.end, root);
   if (!hasMain && !sfxCues.length) {
     return { hasAudio: false, inputs: [], filterArgs: [], mapArgs: ['-an'] };
   }
+  const masterOpts = master && typeof master === 'object' ? master : {};
+  const targetLufs = Number.isFinite(masterOpts.targetLufs) ? masterOpts.targetLufs : -12;
+  const truePeak = Number.isFinite(masterOpts.truePeak) ? masterOpts.truePeak : -2.0;
+  const masterChain = master
+    ? `,loudnorm=I=${targetLufs}:TP=${truePeak}:LRA=7,aresample=48000`
+    : '';
+  const bitrate = master ? '256k' : '192k';
   if (hasMain && !sfxCues.length) {
     const startArgs = range.start > 0 ? ['-ss', String(range.start)] : [];
+    if (!master) {
+      return {
+        hasAudio: true,
+        inputs: [...startArgs, '-i', localFile(root, project.audio)],
+        filterArgs: [],
+        mapArgs: ['-map', '1:a:0', '-c:a', 'aac', '-b:a', bitrate],
+      };
+    }
     return {
       hasAudio: true,
       inputs: [...startArgs, '-i', localFile(root, project.audio)],
-      filterArgs: [],
-      mapArgs: ['-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k'],
+      filterArgs: [
+        '-filter_complex',
+        `[1:a]asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:${range.duration},asetpts=PTS-STARTPTS${masterChain}[aout]`,
+      ],
+      mapArgs: ['-map', '[aout]', '-c:a', 'aac', '-b:a', bitrate],
     };
   }
   const inputs = [];
@@ -124,12 +147,12 @@ export function buildAudioMixArgs(root, project, range, { videoOnly = false } = 
   }
 
   filters.push(
-    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=disabled[aout]`,
+    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95:level=disabled${masterChain}[aout]`,
   );
   return {
     hasAudio: true,
     inputs,
     filterArgs: ['-filter_complex', filters.join(';')],
-    mapArgs: ['-map', '[aout]', '-c:a', 'aac', '-b:a', '192k'],
+    mapArgs: ['-map', '[aout]', '-c:a', 'aac', '-b:a', bitrate],
   };
 }

@@ -8,6 +8,7 @@ import { readJson, saveJson, projectFile, fileHash } from './files.mjs';
 import { newFile, auditAudio } from './media.mjs';
 import { parseCaptions, clipCaptions } from './captions.mjs';
 import { readExport } from './project-export.mjs';
+import { auditProjectQuality } from './font-audit.mjs';
 
 const fpsValue = (value) => {
   const [a, b = '1'] = String(value).split('/');
@@ -211,6 +212,13 @@ export async function validateMedia(directory, values) {
             ? 'Supply --captions-file to check a version-specific sidecar'
             : 'Project has no caption sidecar requirement',
       };
+    if (values.audit) {
+      const quality = await auditProjectQuality(root, project, cues);
+      report.checks.font = quality.font;
+      report.checks.sprites = quality.sprites;
+      if (quality.warnings.length) report.warnings = quality.warnings;
+      report.errors.push(...quality.errors);
+    }
   } catch (error) {
     report.errors.push(error.message);
   }

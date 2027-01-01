@@ -5,7 +5,7 @@ import { probe } from '../runtime/project.mjs';
 import { encodePng } from './png.mjs';
 import { newFile, number } from './media.mjs';
 
-function parseHexColor(hex) {
+export function parseHexColor(hex) {
   const clean = String(hex).trim().replace(/^#/, '');
   if (!/^[0-9a-f]{6}$/i.test(clean)) throw new Error(`Invalid hex color: ${hex}`);
   return [
@@ -13,6 +13,70 @@ function parseHexColor(hex) {
     parseInt(clean.slice(2, 4), 16),
     parseInt(clean.slice(4, 6), 16),
   ];
+}
+
+export function decodeImageRgba(input) {
+  const stream = probe(input).streams.find((item) => item.codec_type === 'video');
+  if (!stream) throw new Error(`Input has no readable image: ${input}`);
+  const decoded = spawnSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-noautorotate',
+      '-i',
+      input,
+      '-frames:v',
+      '1',
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      'rgba',
+      'pipe:1',
+    ],
+    { windowsHide: true, timeout: 30000, maxBuffer: 256 * 1024 * 1024 },
+  );
+  if (decoded.error) throw decoded.error;
+  if (decoded.status !== 0) throw new Error(decoded.stderr.toString() || 'Image decoding failed');
+  return { pixels: decoded.stdout, width: stream.width, height: stream.height };
+}
+
+export function auditHaloPixels(pixels, width, height, { whiteThreshold = 236 } = {}) {
+  if (pixels.length !== width * height * 4) throw new Error('Incomplete RGBA image');
+  const total = width * height;
+  let clearCount = 0;
+  let edgePixels = 0;
+  let haloEdgePixels = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4;
+      const a = pixels[idx + 3];
+      if (a <= 12) {
+        clearCount++;
+        continue;
+      }
+      const touchesTransparent =
+        (x > 0 && pixels[idx - 1] <= 12) ||
+        (x + 1 < width && pixels[idx + 7] <= 12) ||
+        (y > 0 && pixels[idx - width * 4 + 3] <= 12) ||
+        (y + 1 < height && pixels[idx + width * 4 + 3] <= 12);
+      if (!touchesTransparent) continue;
+      edgePixels++;
+      const r = pixels[idx];
+      const g = pixels[idx + 1];
+      const b = pixels[idx + 2];
+      const spread = Math.max(r, g, b) - Math.min(r, g, b);
+      if (r >= whiteThreshold && g >= whiteThreshold && b >= whiteThreshold && spread <= 18) {
+        haloEdgePixels++;
+      }
+    }
+  }
+  return {
+    alpha_clear_fraction: Number((clearCount / total).toFixed(4)),
+    edge_pixels: edgePixels,
+    halo_edge_pixels: haloEdgePixels,
+    halo_ratio: edgePixels ? Number((haloEdgePixels / edgePixels).toFixed(4)) : 0,
+  };
 }
 
 function inferCornerColor(pixels, width, height) {
@@ -184,6 +248,7 @@ export function matteRgbaPixels(
     }
   }
 
+  const halo = auditHaloPixels(outPixels, outW, outH);
   return {
     pixels: outPixels,
     width: outW,
@@ -193,6 +258,9 @@ export function matteRgbaPixels(
     alpha_clear_fraction: Number((clearCount / total).toFixed(4)),
     erased_pixels: tail,
     trimmed: Boolean(trim && opaqueBox),
+    edge_pixels: halo.edge_pixels,
+    halo_edge_pixels: halo.halo_edge_pixels,
+    halo_ratio: halo.halo_ratio,
   };
 }
 
@@ -200,41 +268,22 @@ async function matteSingle(input, out, opts) {
   if (!opts.force) newFile(out);
   if (path.extname(out).toLowerCase() !== '.png')
     throw new Error('Matte output must be a .png file');
-  const stream = probe(input).streams.find((item) => item.codec_type === 'video');
-  if (!stream) throw new Error(`Input has no readable image: ${input}`);
-  const decoded = spawnSync(
-    'ffmpeg',
-    [
-      '-v',
-      'error',
-      '-noautorotate',
-      '-i',
-      input,
-      '-frames:v',
-      '1',
-      '-f',
-      'rawvideo',
-      '-pix_fmt',
-      'rgba',
-      'pipe:1',
-    ],
-    { windowsHide: true, timeout: 30000, maxBuffer: 256 * 1024 * 1024 },
-  );
-  if (decoded.error) throw decoded.error;
-  if (decoded.status !== 0) throw new Error(decoded.stderr.toString() || 'Image decoding failed');
-
-  const result = matteRgbaPixels(decoded.stdout, stream.width, stream.height, opts);
+  const { pixels, width, height } = decodeImageRgba(input);
+  const result = matteRgbaPixels(pixels, width, height, opts);
   const png = encodePng(result.pixels, result.width, result.height);
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, png, { flag: opts.force ? 'w' : 'wx' });
   return {
     file: out,
-    source_size: [stream.width, stream.height],
+    source_size: [width, height],
     output_size: [result.width, result.height],
     background_rgb: result.background_rgb,
     alpha_clear_fraction: result.alpha_clear_fraction,
     opaque_box: result.opaque_box,
     trimmed: result.trimmed,
+    edge_pixels: result.edge_pixels,
+    halo_edge_pixels: result.halo_edge_pixels,
+    halo_ratio: result.halo_ratio,
   };
 }
 

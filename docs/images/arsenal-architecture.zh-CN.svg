@@ -1,100 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" role="img" aria-labelledby="title desc">
-  <title id="title">Programmatic Video — 视听武器库架构图</title>
-  <desc id="desc">克制清爽的 Programmatic Video 视听武器库架构图：自由导演层位于顶层，下方由零依赖本地媒体 CLI、高清混合 Canvas 运行时、导演看片台与验证导出三大支柱构成，衔接低返工四步创作闭环与全链路验收保障。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Programmatic Video — 视听武器库 0.2.1 架构图</title>
+  <desc id="desc">面向 AI Coding Agent 的可编辑视听武器库插件：3 个精干 Skill + Session Hook + 独立 Review &amp; Taste 毒舌审美官，搭配零依赖媒体 CLI、高清混合运行时与母带验收导出。</desc>
   <defs>
-    <style>
-      .sans { font-family: Inter, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    </style>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1322"/>
+      <stop offset="100%" stop-color="#141c30"/>
+    </linearGradient>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d2842"/>
+      <stop offset="100%" stop-color="#242042"/>
+    </linearGradient>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#ffdf48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#5aeeff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
   </defs>
 
-  <!-- Crisp Neutral Canvas -->
-  <rect x="0.6" y="0.6" width="1118.8" height="518.8" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <style>
+    .sans { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .title { font-size: 26px; font-weight: 800; fill: #fff8e7; }
+    .subtitle { font-size: 13.5px; font-weight: 500; fill: #9fb0cc; }
+    .badge { font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; }
+    .cardTitle { font-size: 18px; font-weight: 800; fill: #ffffff; }
+    .cardSub { font-size: 12.5px; font-weight: 500; fill: #9fb0cc; }
+    .itemKey { font-size: 12px; font-weight: 700; fill: #5aeeff; }
+    .itemKeyGold { font-size: 12px; font-weight: 700; fill: #ffdf48; }
+    .itemKeyOrange { font-size: 12px; font-weight: 700; fill: #ff9447; }
+    .itemVal { font-size: 12px; font-weight: 500; fill: #d8e1f0; }
+    .stepTitle { font-size: 14px; font-weight: 750; fill: #fff8e7; }
+    .stepSub { font-size: 11.5px; font-weight: 500; fill: #9fb0cc; }
+  </style>
 
-  <!-- Editorial Header -->
-  <text x="32" y="38" class="sans" font-size="19.5" font-weight="700" fill="#0F172A">Programmatic Video：面向 AI Agent 的可编辑视听武器库</text>
-  <text x="32" y="60" class="sans" font-size="12.5" font-weight="400" fill="#475569">创意与风格完全交由 AI 导演掌控，零依赖工具链负责抠图、鼓点提取、高清合成与 60fps 验收导出。</text>
+  <!-- Outer Canvas -->
+  <rect x="2" y="2" width="1196" height="646" rx="20" fill="url(#bgGrad)" stroke="#2b3754" stroke-width="2"/>
 
-  <!-- 01 · Creative Direction Layer -->
-  <rect x="32" y="80" width="1056" height="58" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
-  <text x="50" y="104" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">01 · 自由导演层（AI Coding Agent）</text>
-  <text x="50" y="124" class="sans" font-size="11" font-weight="400" fill="#475569">色彩、光影、人物神韵、笑点密度与切镜节奏完全由歌词和内容驱动，绝不被模板或固定流程锁死。</text>
-  <rect x="900" y="94" width="172" height="30" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
-  <text x="986" y="113" class="mono" font-size="11" font-weight="600" fill="#1D4ED8" text-anchor="middle">project.json · scenes.js</text>
+  <!-- Subtle Arcade Corner Dots -->
+  <g fill="#2b3959" opacity="0.55">
+    <circle cx="36" cy="28" r="2"/><circle cx="52" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="1132" cy="28" r="2"/><circle cx="1148" cy="28" r="2"/><circle cx="1164" cy="28" r="2"/>
+  </g>
 
-  <!-- Connector 01 -> 02 -->
-  <line x1="560" y1="138" x2="560" y2="158" stroke="#475569" stroke-width="1.5"/>
-  <polygon points="555.5,154 564.5,154 560,161" fill="#475569"/>
+  <!-- Header -->
+  <text x="40" y="64" class="sans title">Programmatic Video</text>
+  <rect x="308" y="42" width="136" height="26" rx="13" fill="#ffdf48"/>
+  <text x="376" y="59" text-anchor="middle" class="sans badge" fill="#131826">视听武器库 0.2.1</text>
+  <text x="40" y="88" class="sans subtitle">Plugin（3 个精干 Skill + Hook + 毒舌审美官）+ 零依赖 CLI —— 专为做好玩、爆梗、卡点的 60fps 视频而生。</text>
 
-  <!-- 02 · Zero-Dependency Arsenal -->
-  <rect x="32" y="162" width="1056" height="196" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
-  <text x="50" y="185" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">02 · 零依赖视听武器库（可按需组合调用）</text>
-  <text x="1070" y="185" class="mono" font-size="10.5" font-weight="500" fill="#64748B" text-anchor="end">Node.js 20+ · FFmpeg · Chrome / Edge</text>
+  <!-- Top Right Spec Pills -->
+  <g transform="translate(768, 42)">
+    <rect x="0" y="0" width="142" height="30" rx="8" fill="#1a243b" stroke="#36466b" stroke-width="1.2"/>
+    <text x="71" y="19" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#5aeeff">1280×720 · 60fps</text>
+    <rect x="152" y="0" width="112" height="30" rx="8" fill="#1a243b" stroke="#36466b" stroke-width="1.2"/>
+    <text x="208" y="19" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#ffdf48">3 个 Skill</text>
+    <rect x="274" y="0" width="118" height="30" rx="8" fill="#1a243b" stroke="#36466b" stroke-width="1.2"/>
+    <text x="333" y="19" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#ff9447">Review+Taste</text>
+  </g>
 
-  <!-- Card 1: Media CLI -->
-  <rect x="48" y="200" width="328" height="142" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="64" y="222" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">1. 本地媒体 CLI</text>
-  <text x="64" y="238" class="mono" font-size="10" font-weight="500" fill="#2563EB">cli/lib/ · beats · matte · sfx · frames</text>
-  <line x1="64" y1="248" x2="360" y2="248" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="64" y="267" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">beats</tspan> — 自动提取原曲 BPM 与重拍网格</text>
-  <text x="64" y="286" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">matte</tspan> — 边缘泛洪抠图（保留白眼珠）</text>
-  <text x="64" y="305" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">sfx</tspan> — 一键合成 13 种街机/漫画音效</text>
-  <text x="64" y="324" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">frames</tspan> — 全片抽帧拼图，方便视觉验收</text>
+  <!-- Layer 1: Plugin & Creative Direction Layer -->
+  <rect x="40" y="114" width="1120" height="92" rx="14" fill="url(#heroGrad)" stroke="#ffdf48" stroke-width="2"/>
+  <rect x="60" y="130" width="126" height="24" rx="6" fill="#ffdf48" opacity="0.16" stroke="#ffdf48" stroke-width="1"/>
+  <text x="123" y="146" text-anchor="middle" class="sans badge" fill="#ffdf48">PLUGIN 插件层</text>
+  <text x="204" y="147" class="sans" font-size="16.5" font-weight="800" fill="#ffffff">3 个核心 Skill · Session Hook · 独立 Review + Taste 毒舌审美官</text>
+  <text x="60" y="182" class="sans" font-size="13" fill="#d8e1f0">色彩、光影与笑点由歌词自由驱动；审美官同时盯死硬质检（白边/缺字/卡点）与网感品味（反复读/反敷衍替身）。</text>
+  <rect x="944" y="134" width="194" height="50" rx="10" fill="#121a2d" stroke="#5aeeff" stroke-width="1.4"/>
+  <text x="1041" y="156" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#5aeeff">project.json</text>
+  <text x="1041" y="174" text-anchor="middle" class="sans" font-size="11.5" fill="#9fb0cc">分镜 · 素材 · 音效 · 字幕</text>
 
-  <!-- Card 2: Hybrid HD Runtime -->
-  <rect x="396" y="200" width="328" height="142" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="412" y="222" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">2. 高清混合 Canvas 运行时</text>
-  <text x="412" y="238" class="mono" font-size="10" font-weight="500" fill="#2563EB">cli/runtime/ · 默认 1280×720 @ 60fps</text>
-  <line x1="412" y1="248" x2="708" y2="248" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="412" y="267" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">juice.mjs</tspan> — 冲击波、顿帧、震屏、抛飞</text>
-  <text x="412" y="286" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">comic-hud</tspan> — 反转气泡、血条与音游连击</text>
-  <text x="412" y="305" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">staging</tspan> — 前景探头景别、切镜与转场</text>
-  <text x="412" y="324" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">animation</tspan> — 锐利像素渲染与姿态轨道</text>
+  <!-- Connectors down to 3 pillars -->
+  <path d="M 218 206 L 218 236" stroke="#ffdf48" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <path d="M 600 206 L 600 236" stroke="#5aeeff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <path d="M 982 206 L 982 236" stroke="#ffdf48" stroke-width="2" marker-end="url(#arrowGold)"/>
 
-  <!-- Card 3: Studio & Export -->
-  <rect x="744" y="200" width="328" height="142" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="760" y="222" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">3. 导演看片台与验证导出</text>
-  <text x="760" y="238" class="mono" font-size="10" font-weight="500" fill="#2563EB">preview · render · audio-mix · validate</text>
-  <line x1="760" y1="248" x2="1056" y2="248" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="760" y="267" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">preview</tspan> — 60fps 带声看片 + M 键标点</text>
-  <text x="760" y="286" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">render</tspan> — 零拷贝 RGBA 直推 H.264 编码</text>
-  <text x="760" y="305" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">audio-mix</tspan> — 自动混入原曲与多轨 SFX</text>
-  <text x="760" y="324" class="sans" font-size="10.8" fill="#334155">· <tspan class="mono" font-size="10.2" font-weight="600" fill="#0F172A">validate</tspan> — 全帧解码与音画同步校验</text>
+  <!-- Pillar 1: Media CLI -->
+  <rect x="40" y="244" width="356" height="242" rx="14" fill="#141d31" stroke="#314163" stroke-width="1.8"/>
+  <rect x="40" y="244" width="356" height="6" rx="3" fill="#ffdf48"/>
+  <text x="62" y="280" class="sans badge" fill="#ffdf48">01 · 零依赖本地媒体 CLI</text>
+  <text x="62" y="305" class="sans cardTitle">拼图切抠与节拍乐句</text>
+  <text x="62" y="326" class="sans cardSub">把切图、抠白边、找鼓点一次自动化</text>
+  <line x1="62" y1="340" x2="374" y2="340" stroke="#25324f" stroke-width="1.2"/>
 
-  <!-- Connector 02 -> 03 -->
-  <line x1="560" y1="358" x2="560" y2="376" stroke="#475569" stroke-width="1.5"/>
-  <polygon points="555.5,372 564.5,372 560,379" fill="#475569"/>
+  <text x="62" y="366" class="mono itemKeyGold">slice</text>
+  <text x="122" y="366" class="sans itemVal">4×2 / 3×2 拼图一键切片 + 抠图裁边</text>
 
-  <!-- 03 · Low-Rework Production Loop -->
-  <rect x="32" y="380" width="1056" height="78" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
-  <text x="50" y="401" class="sans" font-size="11.5" font-weight="700" fill="#0F172A">03 · 低返工创作闭环（默认零冗余文档）</text>
+  <text x="62" y="394" class="mono itemKeyGold">matte</text>
+  <text x="122" y="394" class="sans itemVal">边缘泛洪抠图（保白眼珠 + 白边检测）</text>
 
-  <rect x="48" y="411" width="234" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="62" y="427" class="sans" font-size="11" font-weight="700" fill="#0F172A">1. 对齐一页纸分镜</text>
-  <text x="62" y="441" class="sans" font-size="9.8" fill="#64748B">逐句歌词 → 视觉玩梗与景别</text>
+  <text x="62" y="422" class="mono itemKeyGold">beats</text>
+  <text x="122" y="422" class="sans itemVal">自动提取 BPM、重拍与人声乐句分段</text>
 
-  <line x1="286" y1="429" x2="303" y2="429" stroke="#64748B" stroke-width="1.4"/>
-  <polygon points="300,425.5 306,429 300,432.5" fill="#64748B"/>
+  <text x="62" y="450" class="mono itemKeyGold">sfx</text>
+  <text x="122" y="450" class="sans itemVal">一键合成 13 种街机/漫画打击音效</text>
 
-  <rect x="310" y="411" width="234" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="324" y="427" class="sans" font-size="11" font-weight="700" fill="#0F172A">2. 先验主角与 5 秒小样</text>
-  <text x="324" y="441" class="sans" font-size="9.8" fill="#64748B">提前锁死人物神韵与动态节奏</text>
+  <text x="62" y="474" class="mono" font-size="11" fill="#7c91b5">init --preset hd|vertical|classic · atlas</text>
 
-  <line x1="548" y1="429" x2="565" y2="429" stroke="#64748B" stroke-width="1.4"/>
-  <polygon points="562,425.5 568,429 562,432.5" fill="#64748B"/>
+  <!-- Pillar 2: Hybrid HD Canvas Runtime -->
+  <rect x="422" y="244" width="356" height="242" rx="14" fill="#141d31" stroke="#314163" stroke-width="1.8"/>
+  <rect x="422" y="244" width="356" height="6" rx="3" fill="#5aeeff"/>
+  <text x="444" y="280" class="sans badge" fill="#5aeeff">02 · 高清混合 Canvas 运行时</text>
+  <text x="444" y="305" class="sans cardTitle">可插拔打击感与漫画 HUD</text>
+  <text x="444" y="326" class="sans cardSub">锐利像素立绘 + 原生高清粒子与 UI</text>
+  <line x1="444" y1="340" x2="756" y2="340" stroke="#25324f" stroke-width="1.2"/>
 
-  <rect x="572" y="411" width="234" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="586" y="427" class="sans" font-size="11" font-weight="700" fill="#0F172A">3. 全片铺量与抽帧精修</text>
-  <text x="586" y="441" class="sans" font-size="9.8" fill="#64748B">精准卡点、多轨音效、零白边自查</text>
+  <text x="444" y="366" class="mono itemKey">juice.mjs</text>
+  <text x="536" y="366" class="sans itemVal">冲击波、顿帧、震屏、受击抛飞、彩带</text>
 
-  <line x1="810" y1="429" x2="827" y2="429" stroke="#64748B" stroke-width="1.4"/>
-  <polygon points="824,425.5 830,429 824,432.5" fill="#64748B"/>
+  <text x="444" y="394" class="mono itemKey">comic-hud</text>
+  <text x="536" y="394" class="sans itemVal">原位反转气泡、Boss 血条、音游连击</text>
 
-  <rect x="834" y="411" width="238" height="36" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
-  <text x="848" y="427" class="sans" font-size="11" font-weight="700" fill="#1D4ED8">4. 交付 60fps 验收母带</text>
-  <text x="848" y="441" class="sans" font-size="9.8" fill="#3B82F6">可编辑源码工程 + 通过校验 MP4</text>
+  <text x="444" y="422" class="mono itemKey">staging</text>
+  <text x="536" y="422" class="sans itemVal">前景探头景别、切镜转场与动态缩放</text>
 
-  <!-- 04 · Footer Verification Bar -->
-  <rect x="32" y="472" width="1056" height="32" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="50" y="492" class="sans" font-size="10.8" font-weight="600" fill="#334155">04 · 交付保障：<tspan font-weight="400" fill="#475569">三套预设（hd / vertical / classic） ·  增量分镜缓存  ·  零白边透明贴图  ·  H.264 全解码与音画同步验证</tspan></text>
+  <text x="444" y="450" class="mono itemKey">animation</text>
+  <text x="536" y="450" class="sans itemVal">drawCrispSprite 锐利渲染、鼓点呼吸</text>
+
+  <text x="444" y="474" class="sans" font-size="11.5" fill="#7c91b5">createTheme() —— 主题配色随歌词自由定制</text>
+
+  <!-- Pillar 3: Director Studio & Mastered Export -->
+  <rect x="804" y="244" width="356" height="242" rx="14" fill="#141d31" stroke="#314163" stroke-width="1.8"/>
+  <rect x="804" y="244" width="356" height="6" rx="3" fill="#ff8421"/>
+  <text x="826" y="280" class="sans badge" fill="#ff9447">03 · 看片台、母带与自动体检</text>
+  <text x="826" y="305" class="sans cardTitle">带声审片、响度母带与防穿帮</text>
+  <text x="826" y="326" class="sans cardSub">一次出片即响亮饱满，自动拦下豆腐块</text>
+  <line x1="826" y1="340" x2="1138" y2="340" stroke="#25324f" stroke-width="1.2"/>
+
+  <text x="826" y="366" class="mono itemKeyOrange">preview</text>
+  <text x="902" y="366" class="sans itemVal">60fps 带声看片台 + M 键标点记反馈</text>
+
+  <text x="826" y="394" class="mono itemKeyOrange">render</text>
+  <text x="902" y="394" class="sans itemVal">RGBA 直推 + --master（-12 LUFS 母带）</text>
+
+  <text x="826" y="422" class="mono itemKeyOrange">validate</text>
+  <text x="902" y="422" class="sans itemVal">解码 + --audit（扫缺字豆腐块/白边）</text>
+
+  <text x="826" y="450" class="mono itemKeyOrange">frames</text>
+  <text x="902" y="450" class="sans itemVal">导出抽帧拼图交给审美官逐帧毒舌审</text>
+
+  <text x="826" y="474" class="sans" font-size="11.5" fill="#7c91b5">review.html —— 多版本同帧对比验收</text>
+
+  <!-- Bottom Fast Loop Bar -->
+  <rect x="40" y="514" width="1120" height="104" rx="14" fill="#101829" stroke="#2b3754" stroke-width="1.6"/>
+  <text x="62" y="542" class="sans badge" fill="#9fb0cc">低返工快节奏创作闭环 · 零强制文档 · 毒舌审美把关</text>
+
+  <!-- 4 Steps -->
+  <g transform="translate(62, 556)">
+    <rect x="0" y="0" width="234" height="46" rx="10" fill="#1b2640" stroke="#36486e" stroke-width="1.2"/>
+    <text x="16" y="20" class="sans stepTitle">1. 对齐一页纸分镜</text>
+    <text x="16" y="36" class="sans stepSub">逐句歌词 → 视觉玩梗与景别</text>
+
+    <path d="M 240 23 L 266 23" stroke="#5aeeff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+    <rect x="274" y="0" width="242" height="46" rx="10" fill="#1b2640" stroke="#36486e" stroke-width="1.2"/>
+    <text x="290" y="20" class="sans stepTitle">2. 先验主角与 5 秒小样</text>
+    <text x="290" y="36" class="sans stepSub">锁死神韵、画风与卡点节奏</text>
+
+    <path d="M 522 23 L 548 23" stroke="#5aeeff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+    <rect x="556" y="0" width="242" height="46" rx="10" fill="#1b2640" stroke="#36486e" stroke-width="1.2"/>
+    <text x="572" y="20" class="sans stepTitle">3. Review + Taste 毒舌审</text>
+    <text x="572" y="36" class="sans stepSub">干掉白边、缺字与动作复读</text>
+
+    <path d="M 804 23 L 830 23" stroke="#ffdf48" stroke-width="2" marker-end="url(#arrowGold)"/>
+
+    <rect x="838" y="0" width="238" height="46" rx="10" fill="#292319" stroke="#ffdf48" stroke-width="1.5"/>
+    <text x="854" y="20" class="sans stepTitle" fill="#ffdf48">4. 交付 60fps 响度母带</text>
+    <text x="854" y="36" class="sans stepSub" fill="#f0d98a">可编辑工程 + -12 LUFS MP4</text>
+  </g>
 </svg>

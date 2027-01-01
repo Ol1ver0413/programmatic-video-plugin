@@ -1,4 +1,0 @@
-interface:
-  display_name: "Programmatic Video · 导出交付"
-  short_description: "导出高清 MP4 成片与字幕、校验完整解码并按需记录可复用经验"
-  default_prompt: "使用 $finishing-video，导出并校验最终高清成片。"

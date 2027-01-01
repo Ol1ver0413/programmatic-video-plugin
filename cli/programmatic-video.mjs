@@ -21,6 +21,8 @@ import { manageAssets } from './lib/assets.mjs';
 import { prepareVideoPreview } from './lib/preview.mjs';
 import { analyzeBeats } from './lib/beats.mjs';
 import { matteImage } from './lib/matte.mjs';
+import { sliceSheet } from './lib/slice.mjs';
+import { auditProjectQuality } from './lib/font-audit.mjs';
 import { generateSfxPack } from './lib/sfx.mjs';
 
 export { parseCaptions, clipCaptions } from './lib/media.mjs';
@@ -31,6 +33,7 @@ const help = `programmatic-video — editable video projects, media tools and pe
 
   init --out DIR [--title TEXT] [--audio FILE | --demo | --duration SECONDS] [--preset hd|vertical|classic] [--with-docs]
   beats --input AUDIO --out FILE.json [--min-gap SECONDS] [--sensitivity NUMBER] [--force]
+  slice --input SHEET --grid COLSxROWS --out DIR [--names a,b,...] [--matte] [--color #RRGGBB|auto] [--tolerance NUMBER] [--defringe NUMBER] [--trim] [--padding NUMBER] [--force]
   matte (--input IMAGE | --dir DIR) --out FILE_OR_DIR [--color #RRGGBB|auto] [--tolerance NUMBER] [--defringe NUMBER] [--trim] [--padding NUMBER] [--force]
   sfx --out DIR [--sounds impact,kick,pop,bell,whoosh,shutter,sparkle,riser] [--force]
   context --project DIR [--memory-dir DIR] [--summary]
@@ -41,7 +44,7 @@ const help = `programmatic-video — editable video projects, media tools and pe
   review --project DIR --task output/qa/DIR/review-task.json [--result output/qa/DIR/observations.json]
   checkpoint --project DIR --stage STAGE --note TEXT
   preview --project DIR [--port NUMBER] [--input VIDEO [--compare VIDEO --out PAGE.html --write-only]]
-  render --project DIR [--stills | --no-stills] [--scene ID | --start SECONDS --duration SECONDS] [--out FILE.mp4] [--profile draft|final] [--cache | --incremental]
+  render --project DIR [--stills | --no-stills] [--scene ID | --start SECONDS --duration SECONDS] [--out FILE.mp4] [--profile draft|final] [--master] [--cache | --incremental]
   frames --project DIR [--scene ID --samples NUMBER | --times 0.1,0.4,0.8] [--input FILE.mp4 [--map REPORT.json | --report EXPORT.json]] [--out DIR --resume] [--cache] [--width PIXELS]
   finish --project DIR --input REVIEW.json [--memory-dir DIR]
   memory [--memory-dir DIR]
@@ -54,8 +57,8 @@ const help = `programmatic-video — editable video projects, media tools and pe
   assets --project DIR [--prepare REQUEST.json|- | --job ID [--import IMAGE | --adopt]]
   assets --project DIR --recover-lock
   captions --input FILE.srt|json|lrc --out FILE.json [--offset SECONDS --duration SECONDS | --map REPORT.json] [--text USER.txt]
-  validate --project DIR [--playback]
-  validate --project DIR --input FILE.mp4 [--map REPORT.json | --report EXPORT.json] [--reference-audio FILE --min-correlation NUMBER] [--captions-file FILE --reference-captions FILE] [--out REPORT.json]
+  validate --project DIR [--playback] [--audit]
+  validate --project DIR --input FILE.mp4 [--audit] [--map REPORT.json | --report EXPORT.json] [--reference-audio FILE --min-correlation NUMBER] [--captions-file FILE --reference-captions FILE] [--out REPORT.json]
 
 Stages: brainstorming, writing-plans, producing-video, finishing-video
 init without audio creates a silent starter (8 seconds unless --duration is set).
@@ -117,9 +120,16 @@ async function render(values) {
   if (values.incremental) return renderIncremental(projectRoot(values), values);
   const root = projectRoot(values),
     args = values.stills ? ['--stills'] : [];
-  const hosted = ['scene', 'start', 'duration', 'out', 'no-stills', 'profile', 'cache'].some(
-    (key) => values[key] !== undefined,
-  );
+  const hosted = [
+    'scene',
+    'start',
+    'duration',
+    'out',
+    'no-stills',
+    'profile',
+    'cache',
+    'master',
+  ].some((key) => values[key] !== undefined);
   if (hosted) return renderProject(root, values);
   const renderer = path.join(root, 'tools/render.mjs');
   await new Promise((resolve, reject) => {
@@ -165,6 +175,22 @@ const commands = {
   beats: {
     options: ['input', 'out', 'min-gap', 'sensitivity', 'force'],
     run: analyzeBeats,
+  },
+  slice: {
+    options: [
+      'input',
+      'grid',
+      'names',
+      'out',
+      'matte',
+      'color',
+      'tolerance',
+      'defringe',
+      'trim',
+      'padding',
+      'force',
+    ],
+    run: sliceSheet,
   },
   matte: {
     options: ['input', 'dir', 'out', 'color', 'tolerance', 'defringe', 'trim', 'padding', 'force'],
@@ -220,6 +246,7 @@ const commands = {
     options: [
       'project',
       'playback',
+      'audit',
       'input',
       'map',
       'reference-audio',
@@ -251,12 +278,23 @@ const commands = {
         throw new Error('Media check options require --input');
       if (values.playback) return checkPlayback(projectRoot(values));
       const checked = await checkAndWrite(projectRoot(values));
-      return {
+      const response = {
         ok: true,
         scenes: checked.project.scenes.length,
         captions: checked.cues.length,
-        warnings: checked.warnings,
+        warnings: [...checked.warnings],
       };
+      if (values.audit) {
+        const audit = await auditProjectQuality(checked.root, checked.project, checked.cues);
+        response.audit = { font: audit.font, sprites: audit.sprites };
+        response.warnings.push(...audit.warnings);
+        if (audit.errors.length) {
+          response.ok = false;
+          response.errors = audit.errors;
+          process.exitCode = 1;
+        }
+      }
+      return response;
     },
   },
   context: {
@@ -285,6 +323,7 @@ const commands = {
       'duration',
       'out',
       'profile',
+      'master',
       'cache',
       'incremental',
     ],
@@ -353,6 +392,9 @@ export async function main(argv = process.argv.slice(2)) {
     'recover-lock',
     'trim',
     'force',
+    'matte',
+    'master',
+    'audit',
     'with-docs',
     'help',
     'version',

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Programmatic Video · 一页分镜"
-  short_description: "把歌词与音频转为低返工的一页纸视觉梗分镜表与精简资产清单"
-  default_prompt: "使用 $writing-plans，为当前音频与歌词整理一页纸视觉分镜表与精简资产清单。"

@@ -46,19 +46,14 @@ export function checkPackage(files) {
     'templates/video/project.json',
     'agents/video-reviewer.md',
     'LICENSE',
-    ...[
-      'using-programmatic-video',
-      'brainstorming',
-      'writing-plans',
-      'producing-video',
-      'reviewing-video',
-      'finishing-video',
-    ].map((name) => `skills/${name}/SKILL.md`),
+    ...['using-programmatic-video', 'producing-video', 'reviewing-video'].map(
+      (name) => `skills/${name}/SKILL.md`,
+    ),
   ]) {
     if (!paths.has(required)) throw new Error(`Package missing ${required}`);
   }
   const skills = [...paths].filter((name) => /^skills\/[^/]+\/SKILL.md$/.test(name));
-  if (skills.length !== 6) throw new Error('Package must contain all six workflow skills');
+  if (skills.length !== 3) throw new Error('Package must contain all three core skills');
 }
 
 export function tagDecision({ head, target, ancestor, pluginChanged, published }) {

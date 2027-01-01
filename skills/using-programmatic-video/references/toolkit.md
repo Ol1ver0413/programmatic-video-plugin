@@ -132,7 +132,7 @@ project.json 使用片内秒数，主镜头连续覆盖全片。默认工程采�
 
 ## 收尾与记忆兼容
 
-finish 输入 summary、deliverables、style、feedback、lessons、preferences，详见 [finishing-video](../../finishing-video/SKILL.md)。它检查文件与记录，不代替渲染或看片。相同结果可重试；个人记忆保存失败不标记完成。本次临时反馈和实际风格不自动成为永久偏好。
+finish 输入 summary、deliverables、style、feedback、lessons、preferences。它检查文件与记录，不代替渲染或看片。相同结果可重试；个人记忆保存失败不标记完成。本次临时反馈和实际风格不自动成为永久偏好。
 
 新版本兼容旧的 pixel-video 命令、PIXEL_VIDEO_MEMORY_DIR、默认 ~/.pixel-video/memory/preferences.json 和既有复盘标记，不搬动私人数据。新环境变量为 PROGRAMMATIC_VIDEO_MEMORY_DIR。
 

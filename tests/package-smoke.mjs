@@ -59,7 +59,7 @@ try {
   assert.equal(buddy.version, expected);
   assert.equal(marketplace.plugins[0].name, buddy.name);
   assert.equal(path.resolve(root, marketplace.plugins[0].source), root);
-  assert.equal((await readdir(path.join(root, 'skills'))).length, 6);
+  assert.equal((await readdir(path.join(root, 'skills'))).length, 3);
   await stat(path.join(root, 'hooks/hooks.json'));
   await stat(path.join(root, 'docs/workbuddy.md'));
   await stat(path.join(root, 'skills/producing-video/references/asset-reuse.md'));
