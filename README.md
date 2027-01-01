@@ -32,11 +32,11 @@
 
 ## What's Inside
 
-| | Components | Purpose |
+| Layer | Components | Purpose |
 | :--- | :--- | :--- |
-| **3 Skills** | [`using-programmatic-video`](skills/using-programmatic-video/SKILL.md) · [`producing-video`](skills/producing-video/SKILL.md) · [`reviewing-video`](skills/reviewing-video/SKILL.md) | 1-page shot sheet, 60fps hybrid HD scene building & polish ([hook](hooks/session-start.mjs) auto-loads entry) |
-| **1 Subagent** | [`video-reviewer`](agents/video-reviewer.md) *(Review + Taste Critic)* | Independent critic catching halos, tofu glyphs, vocal lag, pose fatigue & weak gags |
-| **Local CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | Sheet cut+matte, BPM/phrases, 13 arcade WAVs, 60fps Web Audio studio, `-12 LUFS` H.264 & glyph QA |
+| **3&nbsp;Skills** | [`using-programmatic-video`](skills/using-programmatic-video/SKILL.md) · [`producing-video`](skills/producing-video/SKILL.md) · [`reviewing-video`](skills/reviewing-video/SKILL.md) | 1-page shot sheet, 60fps hybrid HD scene building & polish ([hook](hooks/session-start.mjs) auto-loads entry) |
+| **1&nbsp;Subagent** | [`video-reviewer`](agents/video-reviewer.md) *(Review + Taste Critic)* | Independent critic catching halos, tofu glyphs, vocal lag, pose fatigue & weak gags |
+| **Local&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | Sheet cut+matte, BPM/phrases, 13 arcade WAVs, 60fps Web Audio studio, `-12 LUFS` H.264 & glyph QA |
 
 ![Programmatic Video Arsenal Architecture](docs/images/arsenal-architecture.svg)
 

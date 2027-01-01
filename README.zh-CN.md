@@ -32,11 +32,11 @@
 
 ## 核心组成
 
-| | 模块 | 负责什么 |
+| 层次 | 模块 | 负责什么 |
 | :--- | :--- | :--- |
-| **3 个 Skill** | [`using-programmatic-video`](skills/using-programmatic-video/SKILL.md) · [`producing-video`](skills/producing-video/SKILL.md) · [`reviewing-video`](skills/reviewing-video/SKILL.md) | 一页纸歌词分镜、60fps 高清编排与审片精修（[Session Hook](hooks/session-start.mjs) 自动引导） |
-| **1 个 Subagent** | [`video-reviewer`](agents/video-reviewer.md) *（Review + Taste 毒舌审美官）* | 独立只读子代理，同步把关白边/缺字/卡点与动作复读、人物神韵、喜剧密度 |
-| **本地 CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | 拼图切抠、BPM 与人声乐句、13 种音效、60fps 带声看片台、`-12 LUFS` 母带与缺字/白边体检 |
+| **3&nbsp;个&nbsp;Skill** | [`using-programmatic-video`](skills/using-programmatic-video/SKILL.md) · [`producing-video`](skills/producing-video/SKILL.md) · [`reviewing-video`](skills/reviewing-video/SKILL.md) | 一页纸歌词分镜、60fps 高清编排与审片精修（[Session Hook](hooks/session-start.mjs) 自动引导） |
+| **1&nbsp;个&nbsp;Subagent** | [`video-reviewer`](agents/video-reviewer.md) *（Review + Taste 毒舌审美官）* | 独立只读子代理，同步把关白边/缺字/卡点与动作复读、人物神韵、喜剧密度 |
+| **本地&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | 拼图切抠、BPM 与人声乐句、13 种音效、60fps 带声看片台、`-12 LUFS` 母带与缺字/白边体检 |
 
 ![Programmatic Video 视听武器库架构图](docs/images/arsenal-architecture.zh-CN.svg)
 
