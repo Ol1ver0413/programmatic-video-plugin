@@ -1,4 +1,4 @@
 interface:
-  display_name: "Programmatic Video · 入口"
-  short_description: "开始或继续代码驱动的视频创作，恢复工程并按需选择制作、审片与交付能力"
-  default_prompt: "使用 $using-programmatic-video，按本项目的需求和当前阶段继续工作。"
+  display_name: "Programmatic Video · 武器库入口"
+  short_description: "用 60fps 混合画布、视听特效原语、抠图、鼓点与多轨 SFX 自由制作可编辑视频"
+  default_prompt: "使用 $using-programmatic-video，结合当前内容与歌词自由调用武器库开始制作。"

@@ -21,7 +21,7 @@ async function fixture(t) {
     assert.ok(path.basename(parent).startsWith('programmatic-video-description-'));
     await rm(parent, { recursive: true, force: true });
   });
-  const initialized = invoke('init', '--out', root, '--duration', '1');
+  const initialized = invoke('init', '--out', root, '--duration', '1', '--with-docs');
   assert.equal(initialized.status, 0, initialized.stderr);
   await mkdir(path.join(root, 'output'), { recursive: true });
   const project = await json(path.join(root, 'project.json'));

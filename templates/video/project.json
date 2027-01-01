@@ -1,20 +1,46 @@
 {
   "title": "Programmatic Video",
   "duration": 8,
-  "fps": 30,
+  "fps": 60,
   "width": 1280,
   "height": 720,
-  "logicalWidth": 320,
-  "logicalHeight": 180,
+  "logicalWidth": 1280,
+  "logicalHeight": 720,
   "pixelArt": true,
+  "captionStyle": "floating",
   "audio": "assets/audio/demo.wav",
   "captions": "captions.json",
   "font": "assets/fonts/fusion-pixel-12px.woff2",
   "assets": {},
-  "review": {"requirements": []},
+  "sfx": [],
+  "review": { "requirements": [] },
   "scenes": [
-    {"id":"run","start":0,"end":2.6666666666666665,"intent":"Approach the closed gate","source":{"file":"src/scenes.js","symbol":"drawScene"},"assets":[],"params":{"actorScale":1,"offsetX":0,"offsetY":0}},
-    {"id":"gate","start":2.6666666666666665,"end":5.333333333333333,"intent":"Wind up, strike, open a path","source":{"file":"src/scenes.js","symbol":"drawScene"},"assets":[],"params":{"actorScale":1,"offsetX":0,"offsetY":0}},
-    {"id":"jump","start":5.333333333333333,"end":8,"intent":"Prepare, jump, land","source":{"file":"src/scenes.js","symbol":"drawScene"},"assets":[],"params":{"actorScale":1,"offsetX":0,"offsetY":0}}
+    {
+      "id": "run",
+      "start": 0,
+      "end": 2.6666666666666665,
+      "intent": "Close-up intro with beat-synced reaction bubble flip",
+      "source": { "file": "src/scenes.js", "symbol": "drawScene" },
+      "assets": [],
+      "params": { "actorScale": 1, "offsetX": 0, "offsetY": 0 }
+    },
+    {
+      "id": "gate",
+      "start": 2.6666666666666665,
+      "end": 5.333333333333333,
+      "intent": "Wind up, impact strike with shockwave, shake and boss HP drop",
+      "source": { "file": "src/scenes.js", "symbol": "drawScene" },
+      "assets": [],
+      "params": { "actorScale": 1, "offsetX": 0, "offsetY": 0 }
+    },
+    {
+      "id": "jump",
+      "start": 5.333333333333333,
+      "end": 8,
+      "intent": "Top-down glowing trail reveal and confetti finish",
+      "source": { "file": "src/scenes.js", "symbol": "drawScene" },
+      "assets": [],
+      "params": { "actorScale": 1, "offsetX": 0, "offsetY": 0 }
+    }
   ]
 }

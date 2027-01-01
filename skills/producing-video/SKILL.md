@@ -1,63 +1,36 @@
 ---
 name: producing-video
-description: 在已有视频脚本和分镜，需要准备资产、编写场景动画、制作动态小样、预览或局部修改时使用，支持像素及其他代码驱动画面。
+description: 准备干净透明素材、调用 60fps 混合渲染与视听原语库编排动画、配置多轨 SFX 混音并在本地看片台实时迭代。
 ---
 
-# 制作视频
+# 制作与快速迭代
 
-按 [入口指南](../using-programmatic-video/SKILL.md) 接手工程，沿用本次需求、已认可的声音字幕和资产。接口与命令见 [工具约定](../using-programmatic-video/references/toolkit.md)。
+完整原语与 CLI 见 [视听武器库](../using-programmatic-video/references/arsenal.md) 与 [工具约定](../using-programmatic-video/references/toolkit.md)。
 
-每次制作/修复维护同一份 project.json。用 `project --time ...` 定位场景、代码与素材；已接入代码的常调参数可用 `project --scene ... --set ... --value ...` 微调，再局部导出。小样完成后进入 reviewing-video，按通用检查与本片专项要求获取单个 reviewer 的集中反馈。
+## 1. 精简出图与一键干净抠图
 
-## 先验证关键表达，再扩展制作
+- **先验后铺**：先出 1 张核心角色风格图确认画风、描边与身份辨识度，再批量补齐其余资产。需要批量图集策略时按需查 [素材复用参考](references/asset-reuse.md)。
+- **优先独立高清 PNG + 批量抠图**：半身大表情、关键道具与专属构图直接生单图，用 `matte` 批量边缘泛洪去底并保留内部高光/白眼珠：
+  ```sh
+  programmatic-video matte --dir assets/raw --out assets/poses --trim --force
+  ```
+- **用图集时**：用 `programmatic-video atlas` 校准区域与统一参考高度，避免姿态切换时人物忽大忽小。
+- **跨视频资产复用**：通用背景、常驻配角表情与音效包可跨作品复用，只新画本歌专属主角与新道具。
 
-新画风或新表现方法先用代表性短段验证可制作性，再用已有素材或占位画面做低成本全长预演，检查整体推进与尾段，之后扩展昂贵资产。已有适用的动态依据就复用。小样与全长草稿分别验证局部方法和整体结构，不把静态风格认可当成动作通过。具体配方见[制作工作流](references/production-workflows.md)。
+## 2. 60fps 混合编排与多轨 SFX
 
-先实现计划里的代表性场景，产出短动态小样：
+- 新工程默认 `1280×720@60fps`（竖屏 `--preset vertical` 为 `720×1280@60fps`），通过 `project.theme` 设定当前歌曲的色板与字幕风格。
+- 在 `src/scenes.js` 中直接组合 `src/drawing.js` 导出的原语：`drawBackdrop` / `drawCrispSprite` / `stagePopIn` / `beatScale` / `hitStopTime` / `shockwaveRing` / `pixelSparkles` / `drawTrailArc` / `knockbackTransform` / `speedLines` / `drawSpeechBubble` / `drawTag` / `drawHpBar` / `drawRhythmMeter` / `drawViewfinder`。
+- 运行 `programmatic-video sfx --out assets/sfx` 获取基础占位音效（或放真实 Foley WAV），写入 `project.json` 的 `sfx` 数组。
 
-```sh
-programmatic-video render --project "<project>" --scene "<scene-id>"
-```
+## 3. 实时看片与极速小样
 
-按 [reviewing-video](../reviewing-video/SKILL.md) 看实际动作是否表达了内容、交互是否成立、画幅与字幕是否合适。静帧可以检查构图，动态效果要实际播放；小样尚未运行时不称为已验证。小样与观察结论写进 `progress.md`，再扩展下一批资产。
-
-## 素材与场景
-
-从 `plan.md` 的事件推导资产需求：身份、姿态、接触对象、挂点与构图。双人接触、手部交接可使用一组共同构图的动作资产；细小动作需要看清时切特写。角色/道具跨镜复用时保持身份、比例与状态延续，前作素材先核对适用性和来源再采用。
-
-使用多份图像参考时标明各自控制什么：身份或品牌、画风、构图、环境。可先验证一份代表资产作为后续风格依据，避免把风格参考中的人物身份或故事也复制过去。像素/图集实现按需读 [分镜与动作](../using-programmatic-video/references/direction.md)。
-
-先查本工程、用户提供及已知可用的素材，判断复用或局部修改能否满足本镜头，再决定搜索与新增。构图、运动、信息变化优先通过已有素材与场景代码编排；需要不同身体动作、真实交互或新信息时补齐所需资产。复用不能牺牲内容表达、身份准确性或最终清晰度。
-
-新增同类姿态、表情、视角、道具或背景时，优先评估一次生成可独立使用的素材表；根据实际分辨率、主体占比、细节和构图选择数量，不固定格数，也不强求所有任务批量化。复杂互动、重要特写或细节不足时减少同批条目或单独生成。需要准备/扩展素材时读[素材复用与批量生成](references/asset-reuse.md)，复用现有 atlas 工具消费合格素材。
-
-保存原文件、参考、提示词、版本与是否采用；生成成功只是获得候选素材。先检查实际使用尺寸下的清晰度、透明区域、身份、色板、裁切、比例及姿势所需的道具或伙伴，再扩大同类生成。少数条目失败时仅补失败部分，已认可素材继续引用原文件；没有新需求或具体缺陷时停止生成。
-
-需要重复生成、补图或追踪采用关系时，用 assets 准备请求、导入宿主返回的真实图片并显式采用，接 atlas 处理几何；命令和请求格式见[制作工具](../using-programmatic-video/references/production-tools.md)。生图仍由宿主执行，CLI 不调用模型。检查素材实际进入哪些镜头；已登记、候选数量多都不证明动作已在成片出现。
-
-像素图集按每个姿势校准手掌、脚底等挂点，使用统一参考身高，避免姿势边界变化导致人物忽大忽小。道具与接触点共用缩放、翻转、旋转变换。动画与信息图的事件设计、接触检查见 [分镜与动作](../using-programmatic-video/references/direction.md)。其他画风按需求选择原生画布、字体和资产；pixelArt 选项及当前限制见工具约定。
-
-在工程场景模块中编排动画，以 `project.json` 登记时间和资源。按片内时间确定画面，随机效果固定种子；镜头内效果用局部时间，跨镜表演用确定性的共享时间轨。命名姿态可用 stateAt/createPoseLibrary/drawPose 复用图集、完整图像与共同参考尺度，切镜不重置持续动作。背景、镜头和字幕围绕本片意图，不用持续震屏或平移代替缺失的事件。
-
-精确文字和数字优先用代码绘制；图形标志与其他视觉元素按本片画风和清晰度要求准备。
-
-## 修改范围与效率
-
-优先用[可复用制作工具](../using-programmatic-video/references/production-tools.md)完成patch、draft、atlas批处理和共享取帧。确定性隔离场景可显式使用增量渲染；不自动改旧工程。镜头、人物、道具与挂点共用变换，字幕独立；复用底层绘制能力，按本片内容设计不同事件表达。
-
-固定操作统一调用 CLI。图集先用 atlas 分析，再按需要用 `--layout` 校准实际区域、共同参考高度与命名挂点，输出可被公共绘制器读取的描述。LRC 和音频/小样时间映射用 captions；编码小样取帧可用 `frames --input ... --map ...`。失败后以相同参数和 `--out ... --resume` 续做原证据，换版本则新建目录。完整用法按需读 [可复用媒体工具链](../using-programmatic-video/references/reusable-tools.md)，避免重写检查与时间换算脚本。
-
-录音定位继续用 `audio --mode locate`，音轨证据用 verify；整份编码规格、已选音轨与 sidecar 回归用 `validate --input ...`。公共绘制实现随新工程保留在 tools/，由 drawing.js 导出；作品场景只编排本片演出，不再各写一套裁切和挂点变换。既有工程的工具不会自动覆盖。
-
-- 先判断问题属于语义、演出、素材、时间/字幕还是导出。语义错误先修事件设计，避免反复精修最终不会采用的姿势。
-- 局部修改先检查该镜头、关键接触前后和邻接剪辑，再输出局部动态小样；正式交付仍导出完整成片。
-- 通用取帧、总览和导出优先用 CLI；作品专属动作放场景模块。已有工程的自定义工具不自动覆盖。
-- 需要检查播放器、音轨、字幕或时间逻辑改动时，可用 `validate --playback` 检查播放、暂停、拖动、结束与确定性；不必每片重写浏览器检查脚本。它检查源播放器，不替代编码成片审查。
-- 工作文档继续使用 brief/plan/progress/review；小样放 `output/previews/`，取帧、检查报告和临时复盘输入集中放 `output/qa/`。按用途建目录，不为每次尝试复制工程。
-- 先看总览定位，再放大问题帧；采样数量随动作调整。只读取当前需要的代码与报告，命令输出摘要和路径，避免反复倾倒整份工程或图片数据。
-- 进度记录当前版本、预览路径、已验证与未验证内容、下一步。估时基于实际记录；图片生成等待、人工讨论、渲染耗时分别说明。
-- 编码小样用 preview --input，比较前后版可加 --compare；--write-only 生成可离线打开的稳定页面，不重写源码播放器。先给真实本地文件路径，再按需启动服务；不把临时进程当成永久在线链接。
-
-音频和字幕共享片内时间轴。已有时间戳可用 captions 转换；转写或强制对齐依赖宿主工具，估算时间不称为逐字准确。`audio: null` 支持无声，`captions: null` 或内容为 `[]` 的字幕文件支持无字幕，`burnCaptions: false` 输出干净画面与独立 SRT。
-
-正式交付前进入 [finishing-video](../finishing-video/SKILL.md)。小样导出不表示整片完成，暂停和等待反馈用 checkpoint。
+- 启动 60fps 带原曲+SFX 的本地看片台，支持点击场景跳转、`L` 键单镜循环、`S` 键 0.5x 慢放、`M` 键暂停记时间点并一键复制反馈：
+  ```sh
+  programmatic-video preview --project "<project>"
+  ```
+- 需要发给外部看局部 MP4 时，用 `draft` 极速导出（自动降分辨率提速）：
+  ```sh
+  programmatic-video render --project "<project>" --scene "<id>" --profile draft
+  ```
+- 迭代满意后进入 [finishing-video](../finishing-video/SKILL.md) 导出最终成片。

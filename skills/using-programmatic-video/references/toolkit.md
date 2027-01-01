@@ -12,7 +12,10 @@ Node.js 20+，从源码执行 `npm install --global .` 安装 `programmatic-vide
 
 | 命令 | 用途 |
 | --- | --- |
-| init | 创建独立工程，支持 --audio、--duration 或 --demo |
+| init | 创建独立工程，支持 --audio、--duration、--demo 或 --preset hd\|classic |
+| beats | 从音轨提取鼓点重音时间戳与估算 BPM（纯 Node + FFmpeg） |
+| matte | 边缘泛洪干净抠图、去白/绿边毛刺并可选 --trim 紧裁（保留内部白眼珠/高光） |
+| sfx | 一键合成零依赖街机/喜剧 WAV 音效包（impact/kick/pop/bell/whoosh/shutter/sparkle/riser） |
 | context | 读取需求、计划、进度、复盘、素材清单和相关记忆；--summary按需恢复 |
 | project | 从项目统一的 project.json 定位时间/场景，查询代码与素材，微调已声明参数；--input 查询导出版本 |
 | review | 准备通用与项目专项审片任务，记录单个 reviewer 的结构化结果及复查状态 |
@@ -123,9 +126,9 @@ output/qa/                 取帧、检查报告、审片笔记和收尾输入
 
 目录按实际需要建立。README 若存在只做播放/修改/交付索引，不抄一遍 brief 和 plan。保留原始提示词与实际采用版本；相同内容不另存两个“最终”副本。更改约定不自动迁移已有作品、不删除历史证据。模板工具的副本用于可独立编辑与恢复；用 CLI 能完成的通用操作无需再写本片专用脚本。
 
-project.json 使用片内秒数，主镜头连续覆盖全片。默认示例是像素动画，pixelArt:true 使用整数统一缩放与最近邻采样；非像素画面可设 pixelArt:false，选择合适字体与逻辑分辨率，支持非整数统一缩放和平滑采样。切换比例仍需重新构图，不能靠拉伸。
+project.json 使用片内秒数，主镜头连续覆盖全片。默认工程采用 `1280×720@60fps` 高清混合画布与悬浮胶囊字幕（`captionStyle: "floating"`），像素贴图通过 `drawCrispSprite` 保持锐利，气泡/HUD/特效与字幕享受原生高清渲染；需要 `320×180@30fps` 复古整屏放大时可用 `init --preset classic` 或设 `pixelArt:true`。支持可选 `beats`（鼓点 JSON 路径）与 `sfx`（多轨音效事件数组，导出时 FFmpeg 自动混音并限幅）。切换比例仍需重新构图，不能靠拉伸。
 
-绘图辅助提供 makeAtlas 和 drawAtlas；统一参考高度控制人物缩放，源坐标挂点经裁切、翻转和旋转一起变换。语义、动作设计与审美判断由 agent 完成。
+视听武器库（`tools/juice.mjs`、`tools/comic-hud.mjs`、`tools/staging.mjs`）随 `init` 复制进项目并由 `src/drawing.js` 导出，详见 [视听武器库](arsenal.md)。语义、色彩灯光、动作设计与审美判断由 agent 按当前歌词与内容自由决定。
 
 ## 收尾与记忆兼容
 

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Programmatic Video · 制作"
-  short_description: "按脚本制作场景动画与动态小样，复用素材并针对用户反馈进行局部修改"
-  default_prompt: "使用 $producing-video，按本项目的需求和当前阶段继续工作。"
+  display_name: "Programmatic Video · 制作与看片"
+  short_description: "批量抠图、用 60fps 视听原语编排动画、配置多轨 SFX 并在看片台实时迭代"
+  default_prompt: "使用 $producing-video，自由调用原语与工具完成场景制作并在 60fps 看片台验证。"

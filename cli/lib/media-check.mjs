@@ -2,6 +2,7 @@ import path from 'node:path';
 import { readFile, realpath } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { validateProject, outputFile, probe, run } from '../runtime/project.mjs';
+import { activeSfx } from '../runtime/audio-mix.mjs';
 import { readTimeMapping } from '../runtime/timing.mjs';
 import { readJson, saveJson, projectFile, fileHash } from './files.mjs';
 import { newFile, auditAudio } from './media.mjs';
@@ -111,13 +112,15 @@ export async function validateMedia(directory, values) {
     }
     const duration = Number(info.format.duration),
       fps = fpsValue(video.r_frame_rate);
+    const rangeStart = mapping ? mapping.source_start_seconds : 0;
+    const rangeEnd = mapping ? mapping.source_end_seconds : project.duration;
     const expected = {
       width: project.width,
       height: project.height,
       fps: project.fps,
       frames,
       duration_seconds: frames / project.fps,
-      has_audio: project.audio != null,
+      has_audio: project.audio != null || activeSfx(project, rangeStart, rangeEnd, root).length > 0,
     };
     const actual = {
       width: video.width,

@@ -20,7 +20,7 @@ export async function sessionStart(input = {}) {
   } catch (error) {
     remembered = `\n\nProgrammatic Video memory could not be read: ${error.message}. Keep the existing file and resolve this when starting a video task.`;
   }
-  const additionalContext = `Programmatic Video is available for programmatic-video tasks. The using-programmatic-video guide below is already loaded; load other stages only when relevant. Plugin root: ${root}\n\n${skill}${remembered}`;
+  const additionalContext = `Programmatic Video is available as an optional audiovisual arsenal for video tasks. The using-programmatic-video guide below is already loaded; load other skills only when needed. Plugin root: ${root}\n\n${skill}${remembered}`;
   return { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } };
 }
 if (

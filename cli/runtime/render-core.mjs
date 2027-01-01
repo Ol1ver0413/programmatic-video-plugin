@@ -12,6 +12,7 @@ import { snapshotProject, projectInputs, hashFile } from './manifest.mjs';
 import { renderSpec } from './render-spec.mjs';
 import { renderKey, reuseRender, rememberRender } from './render-cache.mjs';
 import { verifyEncoded } from './encoded.mjs';
+import { buildAudioMixArgs } from './audio-mix.mjs';
 
 export async function renderProject(directory, values = {}) {
   let browser, server, encoder, encoderClosed, temporaryVideo, temporaryReport;
@@ -87,7 +88,16 @@ export async function renderProject(directory, values = {}) {
       const cached = await lookupCache();
       if (cached) return cached;
     }
-    const startedServer = await startServer(0, root);
+    let pendingFrame = null;
+    const startedServer = await startServer(0, root, {
+      onFrame: (buffer) => {
+        if (pendingFrame) {
+          const resolve = pendingFrame;
+          pendingFrame = null;
+          resolve(buffer);
+        }
+      },
+    });
     server = startedServer.server;
     browser = await openBrowser(root);
     const effectiveProject = {
@@ -106,18 +116,35 @@ export async function renderProject(directory, values = {}) {
       ),
       setupDone = performance.now();
     const nativeSize =
-      project.pixelArt !== false && values.nativeFrames !== false
+      project.pixelArt !== false &&
+      values.nativeFrames !== false &&
+      project.logicalWidth < spec.width &&
+      project.logicalHeight < spec.height
         ? await page.evaluate(() =>
             window.__frameCanvas
               ? { width: window.__frameCanvas.width, height: window.__frameCanvas.height }
               : null,
           )
         : null;
+    const canRaw = Boolean(await page.evaluate(() => typeof window.__sendRawFrame === 'function'));
+    const captureDims = nativeSize || { width: spec.width, height: spec.height };
     let captureMilliseconds = 0,
       inputBytes = 0;
     const frame = async (time) => {
       const begin = performance.now();
-      const bytes = await captureFrame(page, time, { native: Boolean(nativeSize) });
+      let bytes;
+      if (canRaw) {
+        const waitFrame = new Promise((resolve) => {
+          pendingFrame = resolve;
+        });
+        await page.evaluate(
+          ({ seconds, url, native }) => window.__sendRawFrame(seconds, url, native),
+          { seconds: time, url: startedServer.url + '/__frame', native: Boolean(nativeSize) },
+        );
+        bytes = await waitFrame;
+      } else {
+        bytes = await captureFrame(page, time, { native: Boolean(nativeSize) });
+      }
       captureMilliseconds += performance.now() - begin;
       inputBytes += bytes.length;
       return bytes;
@@ -156,26 +183,41 @@ export async function renderProject(directory, values = {}) {
     }
     if (!values.stills) {
       temporaryVideo = path.join(out, `.video-${randomUUID()}.tmp.mp4`);
-      const hasAudio = !values.videoOnly && project.audio !== null && project.audio !== undefined;
-      const audioInput = hasAudio
-        ? ['-ss', String(range.start), '-i', localFile(root, project.audio)]
-        : [];
-      const audioOutput = hasAudio ? ['-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k'] : ['-an'];
+      const audioMix = buildAudioMixArgs(root, project, range, {
+        videoOnly: Boolean(values.videoOnly),
+      });
+      const hasAudio = audioMix.hasAudio;
       encoder = spawn(
         'ffmpeg',
         [
           '-hide_banner',
           '-loglevel',
           'error',
-          '-f',
-          'image2pipe',
-          '-framerate',
-          String(project.fps),
-          '-c:v',
-          'png',
-          '-i',
-          'pipe:0',
-          ...audioInput,
+          ...(canRaw
+            ? [
+                '-f',
+                'rawvideo',
+                '-pix_fmt',
+                'rgba',
+                '-s',
+                `${captureDims.width}x${captureDims.height}`,
+                '-framerate',
+                String(project.fps),
+                '-i',
+                'pipe:0',
+              ]
+            : [
+                '-f',
+                'image2pipe',
+                '-framerate',
+                String(project.fps),
+                '-c:v',
+                'png',
+                '-i',
+                'pipe:0',
+              ]),
+          ...audioMix.inputs,
+          ...audioMix.filterArgs,
           '-map',
           '0:v:0',
           '-c:v',
@@ -189,7 +231,7 @@ export async function renderProject(directory, values = {}) {
           ...(nativeSize
             ? ['-vf', `scale=${spec.width}:${spec.height}:flags=neighbor,format=rgb24`]
             : []),
-          ...audioOutput,
+          ...audioMix.mapArgs,
           '-t',
           String(range.duration),
           '-movflags',

@@ -45,6 +45,38 @@ export function checkProjectLinks(project) {
   }
   if (project.rendering?.sceneCache !== undefined && project.rendering.sceneCache !== 'isolated')
     errors.push('rendering.sceneCache must be isolated when specified');
+  if (project.captionStyle !== undefined && !['floating', 'bar'].includes(project.captionStyle))
+    errors.push('captionStyle must be floating or bar');
+  if (
+    project.captionTheme !== undefined &&
+    (!object(project.captionTheme) || !jsonValue(project.captionTheme))
+  )
+    errors.push('captionTheme must be a finite JSON object');
+  if (project.theme !== undefined && (!object(project.theme) || !jsonValue(project.theme)))
+    errors.push('theme must be a finite JSON object');
+  if (project.beats !== undefined && project.beats !== null && !text(project.beats))
+    errors.push('beats must be a project-relative file path or null');
+  if (project.sfx !== undefined) {
+    if (!Array.isArray(project.sfx)) errors.push('sfx must be an array');
+    else
+      for (const [i, cue] of project.sfx.entries()) {
+        if (!object(cue) || !text(cue.file))
+          errors.push(`SFX ${i + 1}: needs a project-relative file`);
+        if (
+          !Number.isFinite(cue?.time) ||
+          cue.time < 0 ||
+          (Number.isFinite(project.duration) && cue.time >= project.duration)
+        )
+          errors.push(`SFX ${i + 1}: time must be inside the project timeline`);
+        if (
+          cue?.volume !== undefined &&
+          (!Number.isFinite(cue.volume) || cue.volume <= 0 || cue.volume > 4)
+        )
+          errors.push(`SFX ${i + 1}: volume must be between 0 and 4`);
+        if (cue?.duration !== undefined && (!Number.isFinite(cue.duration) || cue.duration <= 0))
+          errors.push(`SFX ${i + 1}: duration must be positive`);
+      }
+  }
   if (project.review !== undefined && !object(project.review))
     errors.push('review must be an object');
   const requirements = project.review?.requirements;

@@ -162,6 +162,8 @@ export async function projectFiles(directory) {
       manifest: 'project.json',
       audio: project.audio ?? null,
       captions: project.captions ?? null,
+      beats: project.beats ?? null,
+      sfx: (project.sfx ?? []).map((cue) => cue.file),
       assets: project.assets ?? {},
       sources: [...new Set(project.scenes.map((s) => s.source?.file).filter(Boolean))],
     },

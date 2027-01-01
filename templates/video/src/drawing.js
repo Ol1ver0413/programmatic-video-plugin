@@ -15,7 +15,44 @@ export {
   cameraAt,
   cameraPoint,
   withCamera,
+  backOut,
+  bounceOut,
+  nearestBeat,
 } from '../tools/animation.mjs';
+export {
+  springValue,
+  popScale,
+  squashStretch,
+  beatPulse,
+  hitStopTime,
+  shakeOffset,
+  knockbackTransform,
+  shockwaveRing,
+  pixelSparkles,
+  drawTrailArc,
+  confettiBurst,
+  speedLines,
+  flashOverlay,
+} from '../tools/juice.mjs';
+export {
+  createTheme,
+  wrapLines,
+  drawRoundedBox,
+  drawSpeechBubble,
+  drawTag,
+  drawHpBar,
+  drawRhythmMeter,
+  drawViewfinder,
+  drawFloatingCaption,
+} from '../tools/comic-hud.mjs';
+export {
+  drawBackdrop,
+  drawCrispSprite,
+  stagePopIn,
+  beatScale,
+  sceneTransition,
+} from '../tools/staging.mjs';
+
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const ease = (x) => 1 - (1 - clamp(x)) ** 3;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -55,6 +92,7 @@ export function makeAtlas(image, columns, rows) {
   }
   return { image, frames, referenceHeight: Math.max(1, ...frames.filter(Boolean).map((f) => f.h)) };
 }
+
 export function drawAtlas(
   ctx,
   atlas,

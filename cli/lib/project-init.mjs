@@ -6,11 +6,15 @@ import { run } from '../runtime/project.mjs';
 import { initWorkflow } from './workflow.mjs';
 import { audioDuration, newFile, number } from './media.mjs';
 import { readJson, saveJson } from './files.mjs';
+import { analyzeBeats } from './beats.mjs';
+
 export async function createProject(values, starter) {
   if (!values.out) throw new Error('init requires --out');
   if (values.audio && values.demo) throw new Error('Choose --audio or --demo, not both');
   if (values.duration && (values.audio || values.demo))
     throw new Error('--duration is for silent projects; audio and demo supply their own duration');
+  if (values.preset !== undefined && !['hd', 'vertical', 'classic'].includes(values.preset))
+    throw new Error('Preset must be hd, vertical or classic');
   const target = path.resolve(values.out);
   newFile(target);
   const source = values.audio ? path.resolve(values.audio) : null;
@@ -47,9 +51,41 @@ export async function createProject(values, starter) {
       audioFile,
     ]);
   const project = await readJson(path.join(target, 'project.json'));
+  if (values.preset === 'vertical') {
+    Object.assign(project, {
+      fps: 60,
+      width: 720,
+      height: 1280,
+      logicalWidth: 720,
+      logicalHeight: 1280,
+      pixelArt: true,
+      captionStyle: 'floating',
+    });
+  } else if (values.preset === 'classic') {
+    Object.assign(project, {
+      fps: 30,
+      width: 1280,
+      height: 720,
+      logicalWidth: 320,
+      logicalHeight: 180,
+      pixelArt: true,
+      captionStyle: 'bar',
+    });
+  }
   project.title = values.title?.trim() || path.basename(target);
   project.duration = duration;
   project.audio = source || values.demo ? 'assets/audio/' + audioName : null;
+  if (source) {
+    try {
+      await analyzeBeats({
+        input: audioFile,
+        out: path.join(target, 'assets/audio/beats.json'),
+      });
+      project.beats = 'assets/audio/beats.json';
+    } catch {
+      /* Beats extraction is optional when source audio cannot be analyzed. */
+    }
+  }
   const bounds = [0, duration / 3, (duration * 2) / 3, duration];
   project.scenes.forEach((s, i) => {
     s.start = bounds[i];
@@ -75,6 +111,6 @@ export async function createProject(values, starter) {
         .digest('hex'),
       duration_seconds: duration,
     });
-  await initWorkflow(target, project.title);
-  return `Created ${target}\nStart with brief.md and plan.md. This is an editable starter, not a content-derived storyboard. Run programmatic-video context --project "${target}" to resume.`;
+  if (values['with-docs']) await initWorkflow(target, project.title);
+  return `Created ${target} (${project.width}x${project.height}@${project.fps}fps)\nEdit src/scenes.js & project.json, watch live with: programmatic-video preview --project "${target}"`;
 }
