@@ -38,6 +38,10 @@
 | **1&nbsp;Subagent** | [`video-reviewer`](agents/video-reviewer.md) *(Review + Taste Critic)* | Independent critic catching halos, tofu glyphs, vocal lag, pose fatigue & weak gags |
 | **Local&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | Sheet cut+matte, BPM/phrases, 13 arcade WAVs, 60fps Web Audio studio, `-12 LUFS` H.264 & glyph QA |
 
+### How It Fits Together
+
+The plugin handles creative direction and taste through 3 skills and 1 critic subagent, backed by zero-dep media, Canvas, and export tools.
+
 ![Programmatic Video Arsenal Architecture](docs/images/arsenal-architecture.svg)
 
 ---
