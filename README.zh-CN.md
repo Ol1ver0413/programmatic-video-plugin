@@ -38,7 +38,9 @@
 | **1&nbsp;个&nbsp;Subagent** | [`video-reviewer`](agents/video-reviewer.md) *（Review + Taste 毒舌审美官）* | 独立只读子代理，同步把关白边/缺字/卡点与动作复读、人物神韵、喜剧密度 |
 | **本地&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | 拼图切抠、BPM 与人声乐句、13 种音效、60fps 带声看片台、`-12 LUFS` 母带与缺字/白边体检 |
 
-### 整体架构
+---
+
+## 整体架构
 
 插件通过 3 个 Skill 和 1 个毒舌审片子代理把控创意与品味，底层由零依赖媒体 CLI、高清混合运行时与母带导出引擎支撑。
 
