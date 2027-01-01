@@ -1,121 +1,71 @@
-# Programmatic Video
+<div align="center">
 
-[![Version](https://img.shields.io/badge/version-0.2.0-ffdf48?style=flat&labelColor=131826)](CHANGELOG.md)
-[![License: MIT](https://img.shields.io/badge/license-MIT-5aeeff?style=flat&labelColor=131826)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-87fc59?style=flat&labelColor=131826)](package.json)
-[![Douyin: 47421190572](https://img.shields.io/badge/Douyin-47421190572-FE2C55?style=flat&logo=tiktok&logoColor=white)](https://www.douyin.com/search/47421190572?type=user)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.svg">
+  <img alt="programmatic-video — An editable audiovisual arsenal for AI coding agents" src="docs/images/hero-light.svg" width="760">
+</picture>
 
-**English** | [简体中文](README.zh-CN.md)
+<br/>
 
-**An editable audiovisual arsenal for AI coding agents — high creative freedom, 60fps hybrid HD rendering, zero workflow bureaucracy.**
+[![Version 0.2.0](https://img.shields.io/badge/v0.2.0-Arsenal%20V2-B45309?style=flat-square&labelColor=27272A)](CHANGELOG.md)
+[![1280x720 60fps](https://img.shields.io/badge/Canvas-1280×720%20@%2060fps-047857?style=flat-square&labelColor=27272A)](#arsenal)
+[![Node 20+](https://img.shields.io/badge/Node-%3E%3D20-6D28D9?style=flat-square&labelColor=27272A)](package.json)
+[![Douyin 47421190572](https://img.shields.io/badge/Douyin-47421190572-FE2C55?style=flat-square&labelColor=27272A)](https://www.douyin.com/search/47421190572?type=user)
 
-![Real 60fps hybrid HD frames produced with Programmatic Video Arsenal v2](docs/images/showcase.jpg)
+<p>
+  <a href="#arsenal"><b>Arsenal</b></a> &nbsp;·&nbsp;
+  <a href="#quick-start"><b>Quick Start</b></a> &nbsp;·&nbsp;
+  <a href="docs/getting-started.md"><b>Setup</b></a> &nbsp;·&nbsp;
+  <a href="skills/using-programmatic-video/references/arsenal.md"><b>Primitives</b></a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md"><b>简体中文</b></a>
+</p>
 
-> Rendered directly from code + AI-drawn sprite sheets at **1280×720 @ 60fps** with beat-synced multi-track SFX, comic HUDs, and crisp pixel art — every scene stays 100% editable in `project.json` and `src/scenes.js`.
+</div>
 
 ---
 
-## Philosophy: An Arsenal, Not a Cage
+![Real 60fps hybrid HD frames rendered with Programmatic Video](docs/images/showcase.jpg)
 
-Early agent video plugins often fail by wrapping models in rigid step-by-step bureaucracy (mandatory multi-file planning rituals, locked palettes, single-scene templates) that turns expressive models into stiff slide-show builders.
+**An Arsenal, Not a Cage.** Color, lighting, character likeness, and visual gags follow the lyrics and story. Zero-dependency tools handle the mechanical grind — matting, beat timing, impact FX, 60fps preview, and verified FFmpeg export.
 
-**Programmatic Video v2 flips that model:**
+---
 
-- **Creative freedom belongs to the director.** Color palettes, lighting moods, character likeness, comedy timing, and camera cuts always follow the lyrics and story — never a hardcoded template.
-- **Mechanical grind belongs to the arsenal.** Beat onset extraction, clean background matting without eating white eyes, procedural arcade SFX, impact FX, 60fps browser preview with Web Audio, and verified FFmpeg H.264 export are all zero-dependency, one-command tools.
-- **Low rework by default.** Align a one-page shot sheet, validate the hero look and a 5-second moving sample early, then scale to the full cut — edit any single scene or timestamp without regenerating approved assets.
+## Arsenal
+
+| Layer | Modules / Commands | What it gives your agent |
+| :--- | :--- | :--- |
+| **Media CLI** | `beats` · `matte` · `sfx` · `frames` | Onset/BPM grid, edge-flood cutout keeping white eyes, 13 arcade WAVs, QA contact sheets |
+| **Hybrid HD Runtime** | `juice.mjs` · `comic-hud.mjs` · `staging.mjs` | Crisp pixel sprites (`drawCrispSprite`) + HD shockwaves, hit-stop, flipping bubbles, HP/combo HUD |
+| **Studio & Export** | `preview` · `render` · `audio-mix` · `validate` | 60fps live preview + Web Audio + `M` notes, raw RGBA H.264 pipe, multi-track SFX mix, decode QA |
 
 ![Programmatic Video Arsenal v2 Architecture](docs/images/arsenal-architecture.svg)
 
 ---
 
-## What's in the Arsenal
-
-### 1. Hybrid HD Canvas Runtime (`1280×720 @ 60fps` default)
-
-Keep pixel sprites razor-sharp with `drawCrispSprite` (`imageSmoothingEnabled = false`) while rendering floating pill captions, comic speech bubbles, boss HP bars, rhythm combo meters, shockwaves, and particles at native HD resolution.
-
-| Module | Exports & Capabilities |
-|---|---|
-| **`juice.mjs`** | `shockwaveRing`, `pixelSparkles`, `confettiBurst`, `drawTrailArc`, `speedLines`, `hitStopTime`, `knockbackTransform`, `squashStretch`, `shakeOffset`, `popScale`, `beatPulse` |
-| **`comic-hud.mjs`** | `createTheme`, `drawSpeechBubble` (with in-place text flips), `drawTag`, `drawHpBar`, `drawRhythmMeter`, `drawViewfinder`, floating pill captions |
-| **`staging.mjs`** | Foreground pop-ins, wipe/flash transitions, dynamic camera framing |
-| **`animation.mjs`** | `drawBackdrop`, `drawCrispSprite`, `cameraAt`, `createPoseLibrary`, `drawPose`, `stateAt`, `captionRowsAt`, deterministic `seeded` PRNG |
-
-Three built-in project presets via `init --preset`:
-- **`hd`** (default): `1280×720 @ 60fps` landscape MV / showcase
-- **`vertical`**: `720×1280 @ 60fps` Douyin / Reels / Shorts
-- **`classic`**: `320×180 @ 30fps` retro pixel upscale
-
-### 2. Zero-Dependency Media CLI
-
-| Command | What it does |
-|---|---|
-| `programmatic-video init` | Scaffold a standalone editable video project (`--preset hd\|vertical\|classic`, optional `--with-docs`) |
-| `programmatic-video beats` | Extract BPM, beat grid, and strong onset transients directly from local audio (`beats.json`) |
-| `programmatic-video matte` | Edge-flood background removal & halo defringe (`--dir`, `--trim`, `--force`) while preserving interior white eyes & highlights |
-| `programmatic-video sfx` | Synthesize a ready-to-use arcade/comic WAV SFX pack (`impact`, `kick`, `pop`, `whoosh`, `sparkle`, `bell`, `spring`, `shutter`, `clang`, `tear`, `riser`, `thump`, `scan`) |
-| `programmatic-video preview` | Launch the **Director Studio** — 60fps live canvas + Web Audio BGM/SFX playback, beat ticks, scene chips, `Space` play/pause, `←/→` frame step, `L` loop, `S` 0.5×/1× speed, `M` timestamp notes |
-| `programmatic-video render` | Stream raw RGBA frames directly to FFmpeg H.264 + automatic multi-track BGM/SFX mixing + incremental scene cache |
-| `programmatic-video frames` | Export QA contact sheets from source or encoded MP4 for visual frame-by-frame inspection |
-| `programmatic-video validate` | Verify full-frame H.264 decode, audio sync correlation, caption integrity, and project manifest hashes |
-| `programmatic-video doctor` | Check Node.js, FFmpeg/ffprobe, and Chrome/Edge/Playwright availability |
-
----
-
 ## Quick Start
 
-### Requirements
-- **Node.js 20+**
-- **FFmpeg** (with `ffprobe`)
-- **Chrome, Microsoft Edge, or Playwright Chromium**
-
-### Install CLI
+Requires **Node.js 20+**, **FFmpeg / ffprobe**, and **Chrome, Edge, or Playwright Chromium**.
 
 ```sh
 git clone https://github.com/Ol1ver0413/programmatic-video-plugin.git
-cd programmatic-video-plugin
-npm install --global .
+cd programmatic-video-plugin && npm install --global .
 programmatic-video doctor
 ```
 
-Then **load the plugin in Codex or Claude Code** using the [setup guide](docs/getting-started.md). *(CLI installation and host plugin loading are separate steps; the package is not published to npm.)*
+Load the plugin in Codex or Claude Code ([setup guide](docs/getting-started.md)), invoke `using-programmatic-video`, and direct:
 
-### Start Directing
+> Make a 45s pixel-art rap MV for this clip. Extract beats, align a one-page lyrics-to-gag shot sheet, verify the hero look and a 5s sample, then render the full 60fps cut.
 
-Invoke `using-programmatic-video` in your coding agent and describe what you want to build:
+<details>
+<summary><b>CLI Presets &amp; Project Layout</b></summary>
 
-> Make a 45-second pixel-art rap MV for this audio clip. Extract beats first, align a one-page lyrics-to-visual-gag shot sheet with me, verify the hero look and a 5s moving sample, then build the full 60fps cut with SFX and contact-sheet QA.
+- **Presets (`init --preset`)**: `hd` (`1280×720@60fps`, default) · `vertical` (`720×1280@60fps`) · `classic` (`320×180@30fps`) · add `--with-docs` only if you want planning docs.
+- **Studio shortcuts (`preview`)**: `Space` play/pause · `←/→` frame step · `L` loop · `S` 0.5×/1× · `M` mark timestamp note.
+- **Project files**: `project.json` (timeline, scenes, SFX, theme) · `captions.json` · `src/{scenes,drawing,player}.js` · `assets/` · `tools/` · `output/video.mp4`.
 
-### Standalone Project Layout
-
-```text
-my-video/
-├── project.json          # Timeline, scenes, assets, theme, SFX triggers, caption config
-├── captions.json         # Timed lyric/dialogue rows
-├── index.html            # Director Studio (60fps live preview + beat ticks + M-key notes)
-├── src/
-│   ├── scenes.js         # Scene choreography & visual gags
-│   ├── drawing.js        # Re-exports juice, comic-hud, staging & animation primitives
-│   └── player.js         # Deterministic time-driven Canvas + Web Audio runtime
-├── assets/               # Backgrounds, matted sprites, audio, beats.json, SFX WAVs, fonts
-├── tools/                # Copied standalone runtime (project runs with zero external links)
-└── output/               # Rendered 60fps MP4, render-report.json, QA contact sheets
-```
+</details>
 
 ---
 
-## Documentation
-
-- [Setup & Migration Guide](docs/getting-started.md)
-- [Visual & Audio Arsenal Reference](skills/using-programmatic-video/references/arsenal.md)
-- [MV Directing & Comedy Craft](skills/using-programmatic-video/references/mv-craft.md)
-- [CLI & Project Conventions](skills/using-programmatic-video/references/toolkit.md)
-- [Production Lessons](docs/production-lessons.md)
-- [Changelog](CHANGELOG.md) · [Releasing](docs/releasing.md)
-
-*Note: Most in-depth craft guides are currently written in Chinese. WorkBuddy / CodeBuddy distribution metadata is included (unverified desktop listing — see [distribution notes](docs/workbuddy.md)).*
-
-## License
-
-[MIT](LICENSE). Bundled pixel fonts retain their [original licenses](templates/video/assets/fonts/LICENSE.txt).
+[Setup](docs/getting-started.md) · [Arsenal Reference](skills/using-programmatic-video/references/arsenal.md) · [MV Craft](skills/using-programmatic-video/references/mv-craft.md) · [CLI Conventions](skills/using-programmatic-video/references/toolkit.md) · [Changelog](CHANGELOG.md) · [WorkBuddy](docs/workbuddy.md) · [MIT License](LICENSE) *(bundled fonts retain their [original licenses](templates/video/assets/fonts/LICENSE.txt))*
