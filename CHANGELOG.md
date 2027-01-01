@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2027-01-01
+
+Arsenal v2 overhaul: transform Programmatic Video from a rigid workflow template into an empowering, zero-dependency audiovisual arsenal for AI coding agents.
+
+- **Hybrid HD Canvas Runtime (`1280×720@60fps` default)**: Keep pixel sprites crisp via `drawCrispSprite` while rendering floating pill captions, comic speech bubbles, HUD bars, shockwaves, and particles at native HD resolution. Added `--preset hd|vertical|classic` to `init` and made planning docs opt-in via `--with-docs`.
+- **Composable Visual Primitives (`cli/runtime/`)**: Added `juice.mjs` (shockwaves, pixel sparkles, confetti, glowing trails, speed lines, hit-stop, knockback arcs, squash-and-stretch, shake, beat pulse), `comic-hud.mjs` (customizable `createTheme`, flipping speech bubbles, tags, HP bars, rhythm combo meters, viewfinders), `staging.mjs` (pop-ins and transitions), and `audio-mix.mjs` (multi-track FFmpeg BGM + SFX mixing).
+- **Zero-Dependency Media CLI (`cli/lib/`)**: Added `beats` (onset/BPM extraction), `matte` (edge-flood background removal & defringe preserving interior white eyes/highlights, with `--dir`, `--trim`, `--force`), `sfx` (13 procedural arcade WAV generators), and `png.mjs` pure-JS PNG encoder/decoder.
+- **Zero-Copy Streaming Render & Director Studio**: Upgraded `render-core.mjs`, `server.mjs`, and `templates/video/` with direct raw RGBA frame piping (`POST /__frame`), Web Audio API live SFX playback in `preview`, scene chips, beat ticks, `L` loop, `S` speed toggle, and `M` timestamp feedback markers.
+- **Arsenal Philosophy Across All Skills & Docs**: Rewrote all six skills, hooks, `arsenal.md`, `mv-craft.md`, and bilingual READMEs with new architecture diagrams and real 60fps showcase frames.
+
 ## [0.1.1] - 2026-11-12
 
 - Track image requests, reference roles, original outputs and explicit adoption with a reusable assets CLI/API. Reuse identical files and retain existing source records.

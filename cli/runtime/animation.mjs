@@ -124,3 +124,43 @@ export function withCamera(ctx, camera, viewport, draw) {
     ctx.restore();
   }
 }
+
+export function backOut(t, overshoot = 1.70158) {
+  const x = clamp(t) - 1;
+  return 1 + (overshoot + 1) * x ** 3 + overshoot * x ** 2;
+}
+
+export function bounceOut(t) {
+  const x = clamp(t);
+  if (x < 1 / 2.75) return 7.5625 * x * x;
+  if (x < 2 / 2.75) {
+    const y = x - 1.5 / 2.75;
+    return 7.5625 * y * y + 0.75;
+  }
+  if (x < 2.5 / 2.75) {
+    const y = x - 2.25 / 2.75;
+    return 7.5625 * y * y + 0.9375;
+  }
+  const y = x - 2.625 / 2.75;
+  return 7.5625 * y * y + 0.984375;
+}
+
+export function nearestBeat(time, beats = []) {
+  if (!Number.isFinite(time) || !Array.isArray(beats) || !beats.length) return null;
+  let best = null;
+  let bestDist = Infinity;
+  for (const beat of beats) {
+    const at = typeof beat === 'number' ? beat : beat?.time;
+    if (!Number.isFinite(at)) continue;
+    const dist = Math.abs(time - at);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = {
+        time: at,
+        delta: time - at,
+        strength: typeof beat === 'number' ? 1 : (beat.strength ?? 1),
+      };
+    }
+  }
+  return best;
+}

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Programmatic Video · 审片"
-  short_description: "用实际小样与编码成片检查内容、动作、音画和字幕，给出带时间证据的反馈"
-  default_prompt: "使用 $reviewing-video，按本项目的需求和当前阶段继续工作。"
+  display_name: "Programmatic Video · 观感自检"
+  short_description: "检查节奏变化、表情与字幕可读性、抠图干净度、打击感因果与编码规格"
+  default_prompt: "使用 $reviewing-video，聚焦真实观众观感与编码规格快速定位需要优化的时间点。"

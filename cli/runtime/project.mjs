@@ -154,9 +154,12 @@ export async function validateProject(directory, { probeAudio = true, project: c
     errors.push('Scenes must cover the full project duration');
   const hasAudio = project.audio !== null && project.audio !== undefined;
   const hasCaptions = project.captions !== null && project.captions !== undefined;
+  const hasBeats = project.beats !== null && project.beats !== undefined;
   const required = [
     ...(hasAudio ? [project.audio] : []),
     ...(hasCaptions ? [project.captions] : []),
+    ...(hasBeats ? [project.beats] : []),
+    ...(Array.isArray(project.sfx) ? project.sfx.map((cue) => cue?.file).filter(Boolean) : []),
     ...Object.values(project.assets || {}),
     ...(project.font ? [project.font] : []),
     ...(Array.isArray(project.scenes) ? project.scenes : []).flatMap((scene) =>
@@ -194,6 +197,14 @@ export async function validateProject(directory, { probeAudio = true, project: c
     } catch (e) {
       errors.push(`Captions: ${e.message}`);
     }
+  if (hasBeats && !errors.length)
+    try {
+      const parsedBeats = parseJson(await readFile(localFile(root, project.beats), 'utf8'));
+      const list = Array.isArray(parsedBeats) ? parsedBeats : parsedBeats?.beats;
+      if (!Array.isArray(list)) errors.push('Beats file must be an array or contain a beats array');
+    } catch (e) {
+      errors.push(`Beats: ${e.message}`);
+    }
   if (probeAudio && hasAudio && !errors.length) {
     try {
       const info = probe(localFile(root, project.audio));
@@ -204,6 +215,18 @@ export async function validateProject(directory, { probeAudio = true, project: c
         errors.push('Audio is shorter than the timeline');
     } catch (e) {
       errors.push(e.message);
+    }
+  }
+  if (probeAudio && Array.isArray(project.sfx) && project.sfx.length && !errors.length) {
+    const uniqueSfx = [...new Set(project.sfx.map((cue) => cue?.file).filter(Boolean))];
+    for (const sfxFile of uniqueSfx) {
+      try {
+        const info = probe(localFile(root, sfxFile));
+        if (!info.streams.some((s) => s.codec_type === 'audio'))
+          errors.push(`SFX ${sfxFile}: has no audio stream`);
+      } catch (e) {
+        errors.push(`SFX ${sfxFile}: ${e.message}`);
+      }
     }
   }
   return { root, project, cues, errors, warnings };

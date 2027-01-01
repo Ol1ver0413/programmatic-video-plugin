@@ -14,7 +14,7 @@ const json = async file => JSON.parse(await readFile(file, 'utf8'));
 function invoke(...args) {
   return spawnSync(process.execPath, [cli, ...args], {encoding:'utf8', windowsHide:true});
 }
-async function fixture(t) {
+async function fixture(t, extra = ['--with-docs']) {
   const parent = await mkdtemp(path.join(os.tmpdir(), 'programmatic-video-workflow-'));
   t.after(async () => {
     assert.equal(path.dirname(parent), os.tmpdir());
@@ -22,10 +22,20 @@ async function fixture(t) {
     await rm(parent, {recursive:true, force:true});
   });
   const project = path.join(parent, '雨夜 便利店'), memory = path.join(parent, '个人 记忆');
-  const result = invoke('init', '--out', project, '--title', '雨夜便利店', '--duration', '1');
+  const result = invoke('init', '--out', project, '--title', '雨夜便利店', '--duration', '1', ...extra);
   assert.equal(result.status, 0, result.stderr);
   return {parent, project, memory};
 }
+
+test('default init creates a clean zero-bureaucracy project without workflow docs unless requested', async t => {
+  const f = await fixture(t, []);
+  const project = await json(path.join(f.project, 'project.json'));
+  assert.equal(project.title, '雨夜便利店');
+  assert.deepEqual((await validateProject(f.project)).errors, []);
+  for (const name of ['brief.md', 'plan.md', 'progress.md', 'review.md', 'workflow.json']) {
+    await assert.rejects(stat(path.join(f.project, name)), { code: 'ENOENT' });
+  }
+});
 
 test('CLI creates a silent named project without audio and preserves an existing project', async t => {
   const f = await fixture(t), project = await json(path.join(f.project, 'project.json'));
@@ -300,7 +310,7 @@ test('finish CLI saves style and confirmed preferences, then a new session and p
   assert.ok(guide.includes(review.preferences[0].value));
 
   const nextProject = path.join(f.parent, '下一条 视频');
-  assert.equal(invoke('init', '--out', nextProject).status, 0);
+  assert.equal(invoke('init', '--out', nextProject, '--with-docs').status, 0);
   const recalled = invoke('context', '--project', nextProject, '--memory-dir', f.memory);
   assert.equal(recalled.status, 0, recalled.stderr);
   const next = JSON.parse(recalled.stdout);

@@ -8,6 +8,7 @@ import { checkAndWrite, outputFile, localFile, run } from './project.mjs';
 import { snapshotProject, projectInputs, hashFile } from './manifest.mjs';
 import { timeMapping } from './timing.mjs';
 import { verifyEncoded } from './encoded.mjs';
+import { buildAudioMixArgs } from './audio-mix.mjs';
 
 // Opt-in contract: __render(time) is deterministic, and a scene cannot read another
 // scene's parameters/events. Shared files/assets conservatively affect every scene.
@@ -33,35 +34,43 @@ export async function renderIncremental(directory, values = {}) {
   const destination = await outputFile(root, relative);
   const normalize = (file) =>
     process.platform === 'win32' ? path.resolve(file).toLowerCase() : path.resolve(file);
-  let canonical = path.join(root, 'output/video.mp4');
-  try {
-    canonical = await realpath(canonical);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-  let target = destination;
-  try {
-    target = await realpath(destination);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-  const isCanonical = normalize(target) === normalize(canonical);
+  const physicalPath = async (file) => {
+    try {
+      return await realpath(file);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      return path.join(await realpath(path.dirname(file)), path.basename(file));
+    }
+  };
+  const isCanonical =
+    normalize(await physicalPath(destination)) ===
+    normalize(await physicalPath(path.join(root, 'output/video.mp4')));
   if (spec.profile === 'draft' && isCanonical)
     throw new Error('Draft renders cannot replace output/video.mp4');
   const report = isCanonical
     ? path.join(root, 'output/render-report.json')
     : destination + '.report.json';
+  const sfxFiles = new Set((project.sfx ?? []).map((cue) => cue.file));
   const shared = snapshot.inputs
-    .filter((item) => !['project.json', project.audio, project.captions].includes(item.file))
+    .filter(
+      (item) =>
+        !['project.json', project.audio, project.captions].includes(item.file) &&
+        !sfxFiles.has(item.file),
+    )
     .map(({ file, sha256 }) => ({ file, sha256 }));
   const globals = structuredClone(project);
   delete globals.scenes;
   delete globals.audio;
   delete globals.captions;
+  delete globals.sfx;
   const code = await Promise.all(
-    ['render-incremental.mjs', 'render-core.mjs', 'render-spec.mjs', 'browser.mjs'].map((name) =>
-      hashFile(new URL(name, import.meta.url)),
-    ),
+    [
+      'render-incremental.mjs',
+      'render-core.mjs',
+      'render-spec.mjs',
+      'audio-mix.mjs',
+      'browser.mjs',
+    ].map((name) => hashFile(new URL(name, import.meta.url))),
   );
   const segments = [];
   let temporaryVideo, temporaryReport, list;
@@ -118,7 +127,7 @@ export async function renderIncremental(directory, values = {}) {
         )
         .join('\n'),
     );
-    const audio = project.audio ? ['-i', localFile(root, project.audio)] : [];
+    const audioMix = buildAudioMixArgs(root, project, range);
     run('ffmpeg', [
       '-hide_banner',
       '-v',
@@ -129,10 +138,11 @@ export async function renderIncremental(directory, values = {}) {
       '0',
       '-i',
       list,
-      ...audio,
+      ...audioMix.inputs,
+      ...audioMix.filterArgs,
       '-map',
       '0:v:0',
-      ...(project.audio ? ['-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k'] : ['-an']),
+      ...audioMix.mapArgs,
       '-c:v',
       'copy',
       '-video_track_timescale',
@@ -143,7 +153,7 @@ export async function renderIncremental(directory, values = {}) {
       '+faststart',
       temporaryVideo,
     ]);
-    const hasAudio = Boolean(project.audio);
+    const hasAudio = audioMix.hasAudio;
     const { info, video } = verifyEncoded(temporaryVideo, {
       width: spec.width,
       height: spec.height,

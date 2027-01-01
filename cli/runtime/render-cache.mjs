@@ -17,6 +17,7 @@ export async function renderKey(snapshot, spec, range) {
     'render-core.mjs',
     'render-spec.mjs',
     'render-cache.mjs',
+    'audio-mix.mjs',
     'browser.mjs',
     'encoded.mjs',
   ])

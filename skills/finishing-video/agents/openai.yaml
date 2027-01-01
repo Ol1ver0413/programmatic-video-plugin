@@ -1,4 +1,4 @@
 interface:
-  display_name: "Programmatic Video · 验收与沉淀"
-  short_description: "检查完整交付并保存本版复盘、风格案例，以及用户明确认可的长期偏好"
-  default_prompt: "使用 $finishing-video，按本项目的需求和当前阶段继续工作。"
+  display_name: "Programmatic Video · 导出交付"
+  short_description: "导出高清 MP4 成片与字幕、校验完整解码并按需记录可复用经验"
+  default_prompt: "使用 $finishing-video，导出并校验最终高清成片。"

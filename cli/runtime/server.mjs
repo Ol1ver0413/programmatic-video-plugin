@@ -24,11 +24,18 @@ const types = {
   '.mp4': 'video/mp4',
   '.srt': 'application/x-subrip; charset=utf-8',
 };
-export async function startServer(port = 0, directory = root) {
+export async function startServer(port = 0, directory = root, { onFrame } = {}) {
   const actualRoot = await realpath(directory);
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
+      if (req.method === 'POST' && url.pathname === '/__frame' && onFrame) {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        await onFrame(Buffer.concat(chunks));
+        res.writeHead(204).end();
+        return;
+      }
       const ref = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
       const file = await realpath(localFile(actualRoot, ref)),
         relative = path.relative(actualRoot, file);

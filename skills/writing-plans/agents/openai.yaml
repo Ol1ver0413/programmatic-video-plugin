@@ -1,4 +1,4 @@
 interface:
-  display_name: "Programmatic Video · 脚本与计划"
-  short_description: "把内容写成带时间的分镜与制作顺序，优先安排关键事件的动态验证小样"
-  default_prompt: "使用 $writing-plans，按本项目的需求和当前阶段继续工作。"
+  display_name: "Programmatic Video · 一页分镜"
+  short_description: "把歌词与音频转为低返工的一页纸视觉梗分镜表与精简资产清单"
+  default_prompt: "使用 $writing-plans，为当前音频与歌词整理一页纸视觉分镜表与精简资产清单。"

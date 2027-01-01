@@ -19,6 +19,9 @@ import { renderProject } from './runtime/render-core.mjs';
 import { renderIncremental } from './runtime/render-incremental.mjs';
 import { manageAssets } from './lib/assets.mjs';
 import { prepareVideoPreview } from './lib/preview.mjs';
+import { analyzeBeats } from './lib/beats.mjs';
+import { matteImage } from './lib/matte.mjs';
+import { generateSfxPack } from './lib/sfx.mjs';
 
 export { parseCaptions, clipCaptions } from './lib/media.mjs';
 
@@ -26,7 +29,10 @@ const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const projectRoot = (values) => path.resolve(values.project || '.');
 const help = `programmatic-video — editable video projects, media tools and personal memory
 
-  init --out DIR [--title TEXT] [--audio FILE | --demo | --duration SECONDS]
+  init --out DIR [--title TEXT] [--audio FILE | --demo | --duration SECONDS] [--preset hd|vertical|classic] [--with-docs]
+  beats --input AUDIO --out FILE.json [--min-gap SECONDS] [--sensitivity NUMBER] [--force]
+  matte (--input IMAGE | --dir DIR) --out FILE_OR_DIR [--color #RRGGBB|auto] [--tolerance NUMBER] [--defringe NUMBER] [--trim] [--padding NUMBER] [--force]
+  sfx --out DIR [--sounds impact,kick,pop,bell,whoosh,shutter,sparkle,riser] [--force]
   context --project DIR [--memory-dir DIR] [--summary]
   project --project DIR [--time SECONDS | --scene ID] [--set PARAMETER --value JSON | --input VIDEO --report REPORT.json]
   project --project DIR --patch EDITS.json|- [--dry-run]
@@ -153,8 +159,20 @@ const commands = {
   },
   doctor: { options: [], run: doctor },
   init: {
-    options: ['out', 'audio', 'demo', 'title', 'duration'],
+    options: ['out', 'audio', 'demo', 'title', 'duration', 'preset', 'with-docs'],
     run: (values) => createProject(values, path.join(pluginRoot, 'templates/video')),
+  },
+  beats: {
+    options: ['input', 'out', 'min-gap', 'sensitivity', 'force'],
+    run: analyzeBeats,
+  },
+  matte: {
+    options: ['input', 'dir', 'out', 'color', 'tolerance', 'defringe', 'trim', 'padding', 'force'],
+    run: matteImage,
+  },
+  sfx: {
+    options: ['out', 'sounds', 'force'],
+    run: generateSfxPack,
   },
   audio: {
     options: [
@@ -333,6 +351,9 @@ export async function main(argv = process.argv.slice(2)) {
     'adopt',
     'write-only',
     'recover-lock',
+    'trim',
+    'force',
+    'with-docs',
     'help',
     'version',
   ]);

@@ -20,6 +20,10 @@ export { prepareAsset, importAsset, adoptAsset, listAssets } from './lib/assets.
 export { recoverAssetLock } from './lib/asset-catalog.mjs';
 export { stateAt, createPoseLibrary, drawPose } from './runtime/sprites.mjs';
 export { prepareVideoPreview } from './lib/preview.mjs';
+export { analyzeBeats, detectBeatsFromPcm } from './lib/beats.mjs';
+export { matteImage, matteRgbaPixels } from './lib/matte.mjs';
+export { generateSfxPack, SFX_RECIPES } from './lib/sfx.mjs';
+export { activeSfx, buildAudioMixArgs } from './runtime/audio-mix.mjs';
 export {
   sceneClock,
   eventAge,
@@ -28,4 +32,40 @@ export {
   cameraMatrix,
   cameraPoint,
   withCamera,
+  backOut,
+  bounceOut,
+  nearestBeat,
 } from './runtime/animation.mjs';
+export {
+  springValue,
+  popScale,
+  squashStretch,
+  beatPulse,
+  hitStopTime,
+  shakeOffset,
+  knockbackTransform,
+  shockwaveRing,
+  pixelSparkles,
+  drawTrailArc,
+  confettiBurst,
+  speedLines,
+  flashOverlay,
+} from './runtime/juice.mjs';
+export {
+  createTheme,
+  wrapLines,
+  drawRoundedBox,
+  drawSpeechBubble,
+  drawTag,
+  drawHpBar,
+  drawRhythmMeter,
+  drawViewfinder,
+  drawFloatingCaption,
+} from './runtime/comic-hud.mjs';
+export {
+  drawBackdrop,
+  drawCrispSprite,
+  stagePopIn,
+  beatScale,
+  sceneTransition,
+} from './runtime/staging.mjs';
