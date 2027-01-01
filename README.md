@@ -30,7 +30,7 @@
 
 ---
 
-## What's Inside
+### What's Inside
 
 | Layer | Components | Purpose |
 | :--- | :--- | :--- |
@@ -40,7 +40,7 @@
 
 ---
 
-## Architecture
+### Architecture
 
 The plugin handles creative direction and taste through 3 skills and 1 critic subagent, backed by zero-dep media, Canvas, and export tools.
 
@@ -48,7 +48,7 @@ The plugin handles creative direction and taste through 3 skills and 1 critic su
 
 ---
 
-## Quick Start
+### Quick Start
 
 Requires **Node.js 20+**, **FFmpeg / ffprobe**, and **Chrome, Edge, or Playwright Chromium**.
 
