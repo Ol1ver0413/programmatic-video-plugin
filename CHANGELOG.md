@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.1] - 2027-01-01
+
+Leaner plugin architecture (3 focused skills + Review & Taste Critic) and battle-tested CLI tools distilled from real MV production.
+
+- **Slimmed 6 Skills → 3 Core Skills**: Removed `brainstorming`, `writing-plans`, and `finishing-video` bureaucracy; kept `using-programmatic-video`, `producing-video`, and `reviewing-video` aligned with the Arsenal philosophy.
+- **Independent Review & Taste Critic (`agents/video-reviewer.md`)**: Upgraded the reviewer from a compliance-only checker into a dual-lens critic auditing both zero-tolerance technical QA (white halos, tofu font glyphs, HUD clipping, true vocal-beat sync) and creative taste (anti-slop, pose fatigue, character likeness, comedy density).
+- **One-Shot Sprite Sheet Slicer (`programmatic-video slice`)**: Slices `COLSxROWS` sprite sheets (`--grid 4x2 --names ...`), optionally running edge-flood `--matte`, `--trim`, and halo edge auditing in a single command.
+- **Zero-Dep Font Glyph & Sprite Halo Audit (`validate --audit`)**: Pure-JS TTF/OTF/WOFF1/WOFF2 `cmap` parser catches missing characters (tofu boxes) across `captions.json` and `src/scenes.js`, alongside transparent sprite white-halo detection.
+- **Built-in Broadcast Loudness Mastering (`render --master`) & Phrase Segmentation (`beats`)**: Added `-12 LUFS / -2.0 dBTP` FFmpeg mastering directly to `audio-mix.mjs` and vocal/energy phrase windows (`phrases`) to `beats.json`.
+- **Streamlined Centered READMEs & Dark-Arcade Visuals**: Centered dark/light hero wordmarks, compact scannable tables, real 60fps showcase frames, and updated dark-arcade architecture diagrams.
+
 ## [0.2.0] - 2027-01-01
 
 Arsenal v2 overhaul: transform Programmatic Video from a rigid workflow template into an empowering, zero-dependency audiovisual arsenal for AI coding agents.

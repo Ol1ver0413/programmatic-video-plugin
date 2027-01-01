@@ -1,4 +1,0 @@
-interface:
-  display_name: "Programmatic Video · 方向对齐"
-  short_description: "快速对齐歌词情绪、氛围色彩与画幅，减少后期返工"
-  default_prompt: "使用 $brainstorming，根据当前歌词与想法快速对齐创作方向。"

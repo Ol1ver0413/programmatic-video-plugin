@@ -10,6 +10,12 @@ import {
   detectBeatsFromPcm,
   matteImage,
   matteRgbaPixels,
+  auditHaloPixels,
+  sliceSheet,
+  sliceRgbaGrid,
+  parseGrid,
+  parseFontCodepoints,
+  auditProjectQuality,
   generateSfxPack,
   SFX_RECIPES,
   activeSfx,
@@ -392,5 +398,98 @@ test(
     assert.ok(mixedProbe.streams.some((s) => s.codec_type === 'audio'));
     const checked = await validateMedia(hdDir, { input: 'output/video.mp4' });
     assert.equal(checked.ok, true, JSON.stringify(checked.errors));
+
+    // v0.2.1: sliceSheet 2x2 grid + matte + trim + halo audit
+    const sheetW = 32,
+      sheetH = 32;
+    const sheetBuf = Buffer.alloc(sheetW * sheetH * 4);
+    for (let y = 0; y < sheetH; y++) {
+      for (let x = 0; x < sheetW; x++) {
+        const i = (y * sheetW + x) * 4;
+        const lx = x % 16,
+          ly = y % 16;
+        const inside = lx >= 4 && lx < 12 && ly >= 4 && ly < 12;
+        sheetBuf[i] = inside ? 30 : 255;
+        sheetBuf[i + 1] = inside ? 140 : 255;
+        sheetBuf[i + 2] = inside ? 220 : 255;
+        sheetBuf[i + 3] = 255;
+      }
+    }
+    const sheetFile = path.join(dir, 'grid-2x2.png');
+    await writeFile(sheetFile, encodePng(sheetBuf, sheetW, sheetH));
+    assert.deepEqual(parseGrid('4x2'), { cols: 4, rows: 2 });
+    assert.equal(sliceRgbaGrid(sheetBuf, sheetW, sheetH, { cols: 2, rows: 2 }).length, 4);
+    const slicedDir = path.join(hdDir, 'assets/sliced');
+    const sliced = await sliceSheet({
+      input: sheetFile,
+      grid: '2x2',
+      names: 'p1,p2,p3,p4',
+      out: slicedDir,
+      matte: true,
+      trim: true,
+      padding: 1,
+      force: true,
+    });
+    assert.equal(sliced.count, 4);
+    assert.equal(sliced.total_halo_edge_pixels, 0);
+    assert.deepEqual(sliced.files[0].output_size, [10, 10]);
+    await assert.rejects(
+      sliceSheet({ input: sheetFile, grid: '2x2', names: 'only_two,items', out: slicedDir }),
+      /must match grid cell count/,
+    );
+
+    // v0.2.1: auditHaloPixels detects bright white border fringe
+    const haloBuf = Buffer.alloc(10 * 10 * 4);
+    for (let y = 2; y < 8; y++) {
+      for (let x = 2; x < 8; x++) {
+        const i = (y * 10 + x) * 4;
+        const border = x === 2 || x === 7 || y === 2 || y === 7;
+        haloBuf[i] = border ? 250 : 20;
+        haloBuf[i + 1] = border ? 250 : 40;
+        haloBuf[i + 2] = border ? 250 : 80;
+        haloBuf[i + 3] = 255;
+      }
+    }
+    const haloCheck = auditHaloPixels(haloBuf, 10, 10);
+    assert.ok(haloCheck.halo_edge_pixels >= 16);
+    assert.ok(haloCheck.halo_ratio > 0.8);
+
+    // v0.2.1: Pure-JS WOFF2 font glyph audit catches missing emoji/glyph & passes valid CJK
+    const fontPath = path.join(hdDir, hdProject.font);
+    const cps = parseFontCodepoints(await readFile(fontPath));
+    assert.ok(cps.size > 1000);
+    const okAudit = await auditProjectQuality(hdDir, hdProject, [
+      { start: 0, end: 1, text: '全员掉线！' },
+    ]);
+    assert.deepEqual(okAudit.errors, []);
+    const badAudit = await auditProjectQuality(hdDir, hdProject, [
+      { start: 0, end: 1, text: '缺字测试🔥' },
+    ]);
+    assert.equal(badAudit.errors.length, 1);
+    assert.ok(badAudit.font.missing_chars.includes('🔥'));
+
+    // v0.2.1: render --master audio mastering chain + beats phrase detection
+    const masterMix = buildAudioMixArgs(
+      hdDir,
+      hdProject,
+      { start: 0, end: 2, duration: 2 },
+      { master: true },
+    );
+    assert.ok(masterMix.filterArgs[1].includes('loudnorm=I=-12:TP=-2:LRA=7'));
+    assert.ok(masterMix.mapArgs.includes('256k'));
+    const beatsJson = JSON.parse(await readFile(beatsFile, 'utf8'));
+    assert.ok(Array.isArray(beatsJson.phrases));
+    // Verify vocal-length phrase segmentation on two 0.4s bursts separated by 0.5s silence
+    const phrasePcm = Buffer.alloc(16000 * 2 * 2);
+    for (let i = 0; i < 16000 * 2; i++) {
+      const t = i / 16000;
+      const active = (t >= 0.2 && t <= 0.6) || (t >= 1.1 && t <= 1.6);
+      const val = active ? Math.round(Math.sin(2 * Math.PI * 300 * t) * 20000) : 0;
+      phrasePcm.writeInt16LE(val, i * 2);
+    }
+    const phraseDet = detectBeatsFromPcm(phrasePcm, { sampleRate: 16000 });
+    assert.equal(phraseDet.phrases.length, 2);
+    assert.ok(Math.abs(phraseDet.phrases[0].start - 0.2) < 0.05);
+    assert.ok(Math.abs(phraseDet.phrases[1].start - 1.1) < 0.05);
   },
 );

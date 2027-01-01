@@ -185,6 +185,7 @@ export async function renderProject(directory, values = {}) {
       temporaryVideo = path.join(out, `.video-${randomUUID()}.tmp.mp4`);
       const audioMix = buildAudioMixArgs(root, project, range, {
         videoOnly: Boolean(values.videoOnly),
+        master: values.master ? true : project.mastering || false,
       });
       const hasAudio = audioMix.hasAudio;
       encoder = spawn(

@@ -21,7 +21,9 @@ export { recoverAssetLock } from './lib/asset-catalog.mjs';
 export { stateAt, createPoseLibrary, drawPose } from './runtime/sprites.mjs';
 export { prepareVideoPreview } from './lib/preview.mjs';
 export { analyzeBeats, detectBeatsFromPcm } from './lib/beats.mjs';
-export { matteImage, matteRgbaPixels } from './lib/matte.mjs';
+export { matteImage, matteRgbaPixels, auditHaloPixels } from './lib/matte.mjs';
+export { sliceSheet, sliceRgbaGrid, parseGrid } from './lib/slice.mjs';
+export { parseFontCodepoints, auditProjectQuality } from './lib/font-audit.mjs';
 export { generateSfxPack, SFX_RECIPES } from './lib/sfx.mjs';
 export { activeSfx, buildAudioMixArgs } from './runtime/audio-mix.mjs';
 export {

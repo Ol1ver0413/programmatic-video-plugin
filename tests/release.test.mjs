@@ -148,14 +148,9 @@ test('release archive checks require the complete plugin and exclude private or 
     'templates/video/project.json',
     'agents/video-reviewer.md',
     'LICENSE',
-    ...[
-      'using-programmatic-video',
-      'brainstorming',
-      'writing-plans',
-      'producing-video',
-      'reviewing-video',
-      'finishing-video',
-    ].map((name) => `skills/${name}/SKILL.md`),
+    ...['using-programmatic-video', 'producing-video', 'reviewing-video'].map(
+      (name) => `skills/${name}/SKILL.md`,
+    ),
   ].map((name) => ({ path: name }));
   checkPackage(files);
   for (const name of [

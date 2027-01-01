@@ -18,6 +18,7 @@ export function detectBeatsFromPcm(
       estimated_bpm: null,
       beats: [],
       strong_beats: [],
+      phrases: [],
     };
   }
 
@@ -77,6 +78,48 @@ export function detectBeatsFromPcm(
   }));
   const strongBeats = normalized.filter((item) => item.strength >= 0.55).map((item) => item.time);
 
+  // Detect contiguous vocal/musical energy phrases to help align captions to real phrasing.
+  const phraseThreshold = Math.max(0.015, maxRms * 0.22);
+  const rawPhrases = [];
+  let inPhrase = false;
+  let startIdx = 0;
+  let peakVal = 0;
+  for (let f = 0; f < frameCount; f++) {
+    if (rms[f] >= phraseThreshold) {
+      if (!inPhrase) {
+        inPhrase = true;
+        startIdx = f;
+        peakVal = rms[f];
+      } else if (rms[f] > peakVal) {
+        peakVal = rms[f];
+      }
+    } else if (inPhrase) {
+      rawPhrases.push({
+        start: Number((startIdx * hopSeconds).toFixed(3)),
+        end: Number((f * hopSeconds).toFixed(3)),
+        peak_rms: Number(peakVal.toFixed(4)),
+      });
+      inPhrase = false;
+    }
+  }
+  if (inPhrase) {
+    rawPhrases.push({
+      start: Number((startIdx * hopSeconds).toFixed(3)),
+      end: Number((frameCount * hopSeconds).toFixed(3)),
+      peak_rms: Number(peakVal.toFixed(4)),
+    });
+  }
+  const phrases = [];
+  for (const seg of rawPhrases) {
+    const prev = phrases.at(-1);
+    if (prev && seg.start - prev.end < 0.25) {
+      prev.end = seg.end;
+      prev.peak_rms = Math.max(prev.peak_rms, seg.peak_rms);
+    } else if (seg.end - seg.start >= 0.12) {
+      phrases.push(seg);
+    }
+  }
+
   let estimatedBpm = null;
   if (normalized.length >= 4) {
     const intervals = [];
@@ -99,6 +142,7 @@ export function detectBeatsFromPcm(
     estimated_bpm: estimatedBpm,
     beats: normalized,
     strong_beats: strongBeats,
+    phrases,
   };
 }
 
@@ -146,10 +190,12 @@ export async function analyzeBeats(values) {
     estimated_bpm: detected.estimated_bpm,
     beat_count: detected.beats.length,
     strong_beat_count: detected.strong_beats.length,
+    phrase_count: detected.phrases.length,
     beats: detected.beats,
     strong_beats: detected.strong_beats,
+    phrases: detected.phrases,
     method:
-      'Short-time RMS positive onset peak detection with noise floor. Use as a fast rhythmic guide; align cuts to lyrics and musical phrasing.',
+      'Short-time RMS positive onset peak detection + energy phrase segmentation. Use as a rhythmic and phrasing guide; align cuts to lyrics.',
   };
   await mkdir(path.dirname(out), { recursive: true });
   await saveJson(out, report);
@@ -159,5 +205,6 @@ export async function analyzeBeats(values) {
     estimated_bpm: report.estimated_bpm,
     beat_count: report.beat_count,
     strong_beat_count: report.strong_beat_count,
+    phrase_count: report.phrase_count,
   };
 }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
-  <title id="title">Programmatic Video — Arsenal v2 Architecture</title>
-  <desc id="desc">An editable audiovisual arsenal for AI coding agents: lyrics and story drive creative freedom, backed by three zero-dependency pillars (Media CLI, Hybrid HD Canvas Runtime, Director Studio and Verified Export) and a fast low-friction creation loop.</desc>
+  <title id="title">Programmatic Video — Arsenal v0.2.1 Architecture</title>
+  <desc id="desc">An editable audiovisual arsenal plugin for AI coding agents: 3 focused skills, a session hook, and an independent Review and Taste Critic agent above three zero-dependency pillars (Media CLI, Hybrid HD Canvas Runtime, Director Studio and Mastered Export).</desc>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0d1322"/>
@@ -23,12 +23,12 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .title { font-size: 26px; font-weight: 800; fill: #fff8e7; letter-spacing: -0.3px; }
     .subtitle { font-size: 13.5px; font-weight: 500; fill: #9fb0cc; }
-    .badge { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; }
+    .badge { font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; }
     .cardTitle { font-size: 18px; font-weight: 800; fill: #ffffff; }
     .cardSub { font-size: 12.5px; font-weight: 500; fill: #9fb0cc; }
-    .itemKey { font-size: 12.5px; font-weight: 700; fill: #5aeeff; }
-    .itemKeyGold { font-size: 12.5px; font-weight: 700; fill: #ffdf48; }
-    .itemKeyOrange { font-size: 12.5px; font-weight: 700; fill: #ff9447; }
+    .itemKey { font-size: 12px; font-weight: 700; fill: #5aeeff; }
+    .itemKeyGold { font-size: 12px; font-weight: 700; fill: #ffdf48; }
+    .itemKeyOrange { font-size: 12px; font-weight: 700; fill: #ff9447; }
     .itemVal { font-size: 12px; font-weight: 500; fill: #d8e1f0; }
     .stepTitle { font-size: 14px; font-weight: 750; fill: #fff8e7; }
     .stepSub { font-size: 11.5px; font-weight: 500; fill: #9fb0cc; }
@@ -37,34 +37,34 @@
   <!-- Outer Canvas -->
   <rect x="2" y="2" width="1196" height="646" rx="20" fill="url(#bgGrad)" stroke="#2b3754" stroke-width="2"/>
 
-  <!-- Subtle Dot Grid Accent -->
-  <g fill="#2b3959" opacity="0.5">
-    <circle cx="36" cy="30" r="2"/><circle cx="52" cy="30" r="2"/><circle cx="68" cy="30" r="2"/>
-    <circle cx="1132" cy="30" r="2"/><circle cx="1148" cy="30" r="2"/><circle cx="1164" cy="30" r="2"/>
+  <!-- Subtle Arcade Corner Dots -->
+  <g fill="#2b3959" opacity="0.55">
+    <circle cx="36" cy="28" r="2"/><circle cx="52" cy="28" r="2"/><circle cx="68" cy="28" r="2"/>
+    <circle cx="1132" cy="28" r="2"/><circle cx="1148" cy="28" r="2"/><circle cx="1164" cy="28" r="2"/>
   </g>
 
   <!-- Header -->
   <text x="40" y="64" class="sans title">Programmatic Video</text>
-  <rect x="308" y="42" width="118" height="26" rx="13" fill="#ffdf48"/>
-  <text x="367" y="59" text-anchor="middle" class="mono badge" fill="#131826">ARSENAL V2</text>
-  <text x="40" y="88" class="sans subtitle">An Arsenal, Not a Cage — AI agents direct story, color &amp; comedy; zero-dep tools handle the mechanical grind.</text>
+  <rect x="308" y="42" width="132" height="26" rx="13" fill="#ffdf48"/>
+  <text x="374" y="59" text-anchor="middle" class="mono badge" fill="#131826">ARSENAL 0.2.1</text>
+  <text x="40" y="88" class="sans subtitle">Plugin (3 Skills + Hook + Review &amp; Taste Critic) + Zero-Dep CLI — Built to make fun, punchy 60fps videos.</text>
 
   <!-- Top Right Spec Pills -->
   <g transform="translate(768, 42)">
     <rect x="0" y="0" width="142" height="30" rx="8" fill="#1a243b" stroke="#36466b" stroke-width="1.2"/>
     <text x="71" y="19" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#5aeeff">1280×720 · 60fps</text>
     <rect x="152" y="0" width="112" height="30" rx="8" fill="#1a243b" stroke="#36466b" stroke-width="1.2"/>
-    <text x="208" y="19" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#ffdf48">Zero-Dep CLI</text>
+    <text x="208" y="19" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#ffdf48">3 Skills</text>
     <rect x="274" y="0" width="118" height="30" rx="8" fill="#1a243b" stroke="#36466b" stroke-width="1.2"/>
-    <text x="333" y="19" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#ff9447">Multi-Track SFX</text>
+    <text x="333" y="19" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#ff9447">Taste Critic</text>
   </g>
 
-  <!-- Layer 1: Creative Freedom Layer -->
+  <!-- Layer 1: Plugin & Creative Direction Layer -->
   <rect x="40" y="114" width="1120" height="92" rx="14" fill="url(#heroGrad)" stroke="#ffdf48" stroke-width="2"/>
-  <rect x="60" y="130" width="142" height="24" rx="6" fill="#ffdf48" opacity="0.16" stroke="#ffdf48" stroke-width="1"/>
-  <text x="131" y="146" text-anchor="middle" class="mono badge" fill="#ffdf48">CREATIVE LAYER</text>
-  <text x="218" y="147" class="sans" font-size="17" font-weight="800" fill="#ffffff">AI Agent Director (Codex · Claude Code · Any Coding Agent)</text>
-  <text x="60" y="182" class="sans" font-size="13.5" fill="#d8e1f0">Lyrics &amp; story drive every decision — custom color palettes, lighting moods, artist likeness, punchline timing, and camera cuts.</text>
+  <rect x="60" y="130" width="128" height="24" rx="6" fill="#ffdf48" opacity="0.16" stroke="#ffdf48" stroke-width="1"/>
+  <text x="124" y="146" text-anchor="middle" class="mono badge" fill="#ffdf48">PLUGIN LAYER</text>
+  <text x="204" y="147" class="sans" font-size="16.5" font-weight="800" fill="#ffffff">3 Skills · Session Hook · Independent Review &amp; Taste Critic</text>
+  <text x="60" y="182" class="sans" font-size="13" fill="#d8e1f0">Lyrics &amp; comedy drive color, lighting &amp; gags — Critic audits both QA (halos, tofu glyphs, sync) &amp; Taste (anti-slop, likeness, punch).</text>
   <rect x="944" y="134" width="194" height="50" rx="10" fill="#121a2d" stroke="#5aeeff" stroke-width="1.4"/>
   <text x="1041" y="156" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#5aeeff">project.json</text>
   <text x="1041" y="174" text-anchor="middle" class="sans" font-size="11.5" fill="#9fb0cc">Scenes · Assets · SFX · Captions</text>
@@ -78,21 +78,21 @@
   <rect x="40" y="244" width="356" height="242" rx="14" fill="#141d31" stroke="#314163" stroke-width="1.8"/>
   <rect x="40" y="244" width="356" height="6" rx="3" fill="#ffdf48"/>
   <text x="62" y="280" class="mono badge" fill="#ffdf48">01 · ZERO-DEP MEDIA CLI</text>
-  <text x="62" y="305" class="sans cardTitle">Prepare Assets &amp; Timing</text>
-  <text x="62" y="326" class="sans cardSub">Automates the mechanical grind before drawing</text>
+  <text x="62" y="305" class="sans cardTitle">Slice, Matte &amp; Beat Grid</text>
+  <text x="62" y="326" class="sans cardSub">One-command prep with built-in edge QA</text>
   <line x1="62" y1="340" x2="374" y2="340" stroke="#25324f" stroke-width="1.2"/>
 
-  <text x="62" y="366" class="mono itemKeyGold">beats</text>
-  <text x="122" y="366" class="sans itemVal">Onset &amp; BPM grid from audio track</text>
+  <text x="62" y="366" class="mono itemKeyGold">slice</text>
+  <text x="122" y="366" class="sans itemVal">4×2 / 3×2 sheet cut + matte + trim</text>
 
   <text x="62" y="394" class="mono itemKeyGold">matte</text>
-  <text x="122" y="394" class="sans itemVal">Edge-flood cutout (keeps white eyes)</text>
+  <text x="122" y="394" class="sans itemVal">Edge-flood cutout &amp; white-halo audit</text>
 
-  <text x="62" y="422" class="mono itemKeyGold">sfx</text>
-  <text x="122" y="422" class="sans itemVal">Procedural arcade WAV pack generator</text>
+  <text x="62" y="422" class="mono itemKeyGold">beats</text>
+  <text x="122" y="422" class="sans itemVal">BPM, strong onsets &amp; vocal phrases</text>
 
-  <text x="62" y="450" class="mono itemKeyGold">frames</text>
-  <text x="122" y="450" class="sans itemVal">Contact sheets &amp; encoded QA checks</text>
+  <text x="62" y="450" class="mono itemKeyGold">sfx</text>
+  <text x="122" y="450" class="sans itemVal">13 procedural arcade/comic WAVs</text>
 
   <text x="62" y="474" class="mono" font-size="11" fill="#7c91b5">init --preset hd|vertical|classic · atlas</text>
 
@@ -100,49 +100,49 @@
   <rect x="422" y="244" width="356" height="242" rx="14" fill="#141d31" stroke="#314163" stroke-width="1.8"/>
   <rect x="422" y="244" width="356" height="6" rx="3" fill="#5aeeff"/>
   <text x="444" y="280" class="mono badge" fill="#5aeeff">02 · HYBRID HD RUNTIME</text>
-  <text x="444" y="305" class="sans cardTitle">Composable Visual Primitives</text>
-  <text x="444" y="326" class="sans cardSub">Crisp pixel sprites + native HD UI &amp; particles</text>
+  <text x="444" y="305" class="sans cardTitle">Composable Visual Juice</text>
+  <text x="444" y="326" class="sans cardSub">Crisp pixel sprites + native HD UI &amp; FX</text>
   <line x1="444" y1="340" x2="756" y2="340" stroke="#25324f" stroke-width="1.2"/>
 
   <text x="444" y="366" class="mono itemKey">juice.mjs</text>
-  <text x="534" y="366" class="sans itemVal">Shockwave, hit-stop, shake, knockback</text>
+  <text x="530" y="366" class="sans itemVal">Shockwave, hit-stop, shake, knockback</text>
 
   <text x="444" y="394" class="mono itemKey">comic-hud</text>
-  <text x="534" y="394" class="sans itemVal">Flipping bubbles, HP bars, combo meter</text>
+  <text x="530" y="394" class="sans itemVal">Flipping bubbles, HP &amp; rhythm meter</text>
 
   <text x="444" y="422" class="mono itemKey">staging</text>
-  <text x="534" y="422" class="sans itemVal">Foreground pop-ins, wipes &amp; zoom</text>
+  <text x="530" y="422" class="sans itemVal">Foreground pop-ins, wipes &amp; zoom</text>
 
   <text x="444" y="450" class="mono itemKey">animation</text>
-  <text x="534" y="450" class="sans itemVal">drawCrispSprite, pose tracks, beatPulse</text>
+  <text x="530" y="450" class="sans itemVal">drawCrispSprite, pose tracks, pulse</text>
 
   <text x="444" y="474" class="mono" font-size="11" fill="#7c91b5">createTheme() — palettes follow lyrics</text>
 
-  <!-- Pillar 3: Director Studio & Verified Export -->
+  <!-- Pillar 3: Director Studio & Mastered Export -->
   <rect x="804" y="244" width="356" height="242" rx="14" fill="#141d31" stroke="#314163" stroke-width="1.8"/>
   <rect x="804" y="244" width="356" height="6" rx="3" fill="#ff8421"/>
-  <text x="826" y="280" class="mono badge" fill="#ff9447">03 · STUDIO &amp; EXPORT</text>
-  <text x="826" y="305" class="sans cardTitle">Live Preview &amp; Verified MP4</text>
-  <text x="826" y="326" class="sans cardSub">Fast iteration with zero-copy frame streaming</text>
+  <text x="826" y="280" class="mono badge" fill="#ff9447">03 · STUDIO, MASTER &amp; QA</text>
+  <text x="826" y="305" class="sans cardTitle">Preview, Master &amp; Critic</text>
+  <text x="826" y="326" class="sans cardSub">Broadcast-loud MP4 + zero-tofu glyph QA</text>
   <line x1="826" y1="340" x2="1138" y2="340" stroke="#25324f" stroke-width="1.2"/>
 
   <text x="826" y="366" class="mono itemKeyOrange">preview</text>
-  <text x="904" y="366" class="sans itemVal">60fps studio + Web Audio + M notes</text>
+  <text x="902" y="366" class="sans itemVal">60fps studio + Web Audio + M notes</text>
 
   <text x="826" y="394" class="mono itemKeyOrange">render</text>
-  <text x="904" y="394" class="sans itemVal">Raw RGBA pipe → H.264 + scene cache</text>
+  <text x="902" y="394" class="sans itemVal">RGBA pipe + --master (-12 LUFS mix)</text>
 
-  <text x="826" y="422" class="mono itemKeyOrange">audio-mix</text>
-  <text x="904" y="422" class="sans itemVal">Auto FFmpeg BGM + multi-track SFX</text>
+  <text x="826" y="422" class="mono itemKeyOrange">validate</text>
+  <text x="902" y="422" class="sans itemVal">Decode + --audit (font glyphs + halo)</text>
 
-  <text x="826" y="450" class="mono itemKeyOrange">validate</text>
-  <text x="904" y="450" class="sans itemVal">Full decode, audio sync &amp; caption QA</text>
+  <text x="826" y="450" class="mono itemKeyOrange">frames</text>
+  <text x="902" y="450" class="sans itemVal">Contact sheets for Taste Critic QA</text>
 
   <text x="826" y="474" class="mono" font-size="11" fill="#7c91b5">review.html — side-by-side version compare</text>
 
   <!-- Bottom Fast Loop Bar -->
   <rect x="40" y="514" width="1120" height="104" rx="14" fill="#101829" stroke="#2b3754" stroke-width="1.6"/>
-  <text x="62" y="542" class="mono badge" fill="#9fb0cc">FAST CREATION LOOP · LOW REWORK · ZERO MANDATORY PAPERWORK</text>
+  <text x="62" y="542" class="mono badge" fill="#9fb0cc">FAST CREATION LOOP · LOW REWORK · ZERO BUREAUCRACY</text>
 
   <!-- 4 Steps -->
   <g transform="translate(62, 556)">
@@ -154,18 +154,18 @@
 
     <rect x="274" y="0" width="242" height="46" rx="10" fill="#1b2640" stroke="#36486e" stroke-width="1.2"/>
     <text x="290" y="20" class="sans stepTitle">2. Prove Hero &amp; Sample</text>
-    <text x="290" y="36" class="sans stepSub">Check look &amp; 5s motion early</text>
+    <text x="290" y="36" class="sans stepSub">Check likeness &amp; 5s motion</text>
 
     <path d="M 522 23 L 548 23" stroke="#5aeeff" stroke-width="2" marker-end="url(#arrowCyan)"/>
 
     <rect x="556" y="0" width="242" height="46" rx="10" fill="#1b2640" stroke="#36486e" stroke-width="1.2"/>
-    <text x="572" y="20" class="sans stepTitle">3. Build &amp; Punch Up</text>
-    <text x="572" y="36" class="sans stepSub">Beat-sync, SFX &amp; contact QA</text>
+    <text x="572" y="20" class="sans stepTitle">3. Review + Taste Pass</text>
+    <text x="572" y="36" class="sans stepSub">Kill halos, tofu &amp; pose fatigue</text>
 
     <path d="M 804 23 L 830 23" stroke="#ffdf48" stroke-width="2" marker-end="url(#arrowGold)"/>
 
     <rect x="838" y="0" width="238" height="46" rx="10" fill="#292319" stroke="#ffdf48" stroke-width="1.5"/>
-    <text x="854" y="20" class="sans stepTitle" fill="#ffdf48">4. Verified 60fps Master</text>
-    <text x="854" y="36" class="sans stepSub" fill="#f0d98a">Editable code + validated MP4</text>
+    <text x="854" y="20" class="sans stepTitle" fill="#ffdf48">4. Mastered 60fps MP4</text>
+    <text x="854" y="36" class="sans stepSub" fill="#f0d98a">Editable code + -12 LUFS cut</text>
   </g>
 </svg>
