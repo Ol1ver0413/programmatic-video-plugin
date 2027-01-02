@@ -16,7 +16,10 @@
 | `shakeOffset(age, opts)` | 确定性衰减屏幕震动 `{x, y}` | 配合重音、落地或爆点叠加相机偏移 |
 | `popScale` / `squashStretch` / `springValue` | 弹性弹出、挤压拉伸、欠/过阻尼弹簧 | 替代生硬线性插值 |
 | `beatPulse(time, beats, opts)` | 按 `beats.json` 返回 `0..1` 鼓点脉冲 | 驱动灯光脉动、音箱震动、角色律动 |
-| `flashOverlay(ctx, w, h, age, opts)` | 切镜或打击瞬间闪色叠层 | 强化鼓点硬切冲击 |
+| `beatBounce(time, beats, opts)` | 消费 `kicks`/`snares` 返回 `{zoom, kick, snare, tilt, bounce}` | 1 行代码实现 60fps Kick 推拉 + Snare 交替摇头律动 |
+| `drawEyeGlow(ctx, x, y, opts)` | 漫感发光眼芒 + 拖尾光刃 | 狠词入场、主角开挂、喜剧反转眼神杀 |
+| `drawSplitPanels(ctx, w, h, panels, opts)` | 2/3 格斜切漫画分屏（含黑墨+亮色边框） | 左右对比反差、副歌结尾全明星名场面大合集 |
+| `flashOverlay(ctx, w, h, age, opts)` | 切镜或打击瞬间轻闪叠层（建议 `maxAlpha <= 0.22`） | 强化鼓点硬切冲击，避免全屏 `difference` 刺眼卡顿 |
 
 ## 2. 漫画气泡、游戏 HUD 与悬浮字幕（`tools/comic-hud.mjs`）
 
@@ -39,15 +42,18 @@
 ## 4. 高效零依赖 CLI 工具
 
 ```sh
-# 1. 自动提取鼓点与估算 BPM（init --audio 会自动执行；调参可加 --force）
+# 1. 自动提取鼓点、分频 Kick/Snare（<=130 Hz / 1.5–6 kHz）、估算 BPM 与人声乐句
 programmatic-video beats --input song.wav --out assets/audio/beats.json --force
 
 # 2. 单张或批量边缘泛洪抠图 + 前沿去白边 + 自动紧裁（保留人物内部白眼珠/高光）
 programmatic-video matte --input raw.png --out assets/poses/action.png --trim --force
 programmatic-video matte --dir assets/raw/ --out assets/poses/ --trim --force
 
-# 3. 合成粗剪/街机占位 WAV 音效包（impact/kick/pop/bell/whoosh/shutter/sparkle/riser；精修可替换为真实 Foley WAV）
+# 3. 合成 13 种街机/喜剧 WAV 音效包（impact/kick/pop/bell/whoosh/shutter/sparkle/riser/tear/thump/spring/clang/coin）
 programmatic-video sfx --out assets/sfx --force
+
+# 4. 成片综合体检（字体缺字豆腐块 + 贴图白边 + 画面亮度/黑帧/卡顿帧/刺眼反色闪屏审计）
+programmatic-video validate --project . --input output/video.mp4 --audit
 ```
 
 ## 5. 多轨 SFX 实时预览与自动混音

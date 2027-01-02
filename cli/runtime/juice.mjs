@@ -382,3 +382,249 @@ export function flashOverlay(
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
 }
+
+function latestHitInfo(time, list) {
+  if (!Array.isArray(list) || !list.length) return { index: -1, age: Infinity, weight: 1 };
+  let index = -1;
+  let latest = -Infinity;
+  let weight = 1;
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const at = typeof item === 'number' ? item : item?.time;
+    if (!Number.isFinite(at) || at > time) continue;
+    if (at >= latest) {
+      latest = at;
+      index = i;
+      weight = typeof item === 'number' ? 1 : (item?.strength ?? 1);
+    }
+  }
+  return { index, age: index >= 0 ? time - latest : Infinity, weight };
+}
+
+// One-line head-nod groove physics driven by beats.json (band-split kicks + snares, or beats fallback).
+export function beatBounce(
+  time,
+  beatsData = null,
+  {
+    kickDecay = 0.14,
+    snareDecay = 0.16,
+    zoomAmount = 0.048,
+    tiltAngle = 0.032,
+    bouncePx = 10,
+    fallbackBpm = 0,
+  } = {},
+) {
+  if (!Number.isFinite(time) || time < 0) {
+    return { zoom: 1, kick: 0, snare: 0, tilt: 0, bounce: 0, step: -1 };
+  }
+  const kicks = Array.isArray(beatsData)
+    ? beatsData
+    : Array.isArray(beatsData?.kicks) && beatsData.kicks.length
+      ? beatsData.kicks
+      : Array.isArray(beatsData?.beats)
+        ? beatsData.beats
+        : [];
+  const snares =
+    !Array.isArray(beatsData) && Array.isArray(beatsData?.snares) && beatsData.snares.length
+      ? beatsData.snares
+      : kicks.filter((_, idx) => idx % 2 === 1);
+
+  let kick = 0;
+  let snare = 0;
+  let step = -1;
+
+  if (kicks.length) {
+    const kInfo = latestHitInfo(time, kicks);
+    if (kInfo.age >= 0 && kInfo.age < kickDecay && kickDecay > 0) {
+      kick = clamp((1 - kInfo.age / kickDecay) ** 2 * kInfo.weight, 0, 1.5);
+    }
+    const sInfo = latestHitInfo(time, snares);
+    step = sInfo.index;
+    if (sInfo.age >= 0 && sInfo.age < snareDecay && snareDecay > 0) {
+      snare = clamp((1 - sInfo.age / snareDecay) ** 2 * sInfo.weight, 0, 1.5);
+    }
+  } else if (Number.isFinite(fallbackBpm) && fallbackBpm > 0) {
+    const period = 60 / fallbackBpm;
+    const beatIndex = Math.floor(time / period);
+    const beatAge = time - beatIndex * period;
+    if (beatAge < kickDecay && kickDecay > 0) kick = (1 - beatAge / kickDecay) ** 2;
+    if (beatIndex % 2 === 1 && beatAge < snareDecay && snareDecay > 0) {
+      snare = (1 - beatAge / snareDecay) ** 2;
+    }
+    step = Math.floor(beatIndex / 2);
+  }
+
+  const sign = step % 2 === 0 ? 1 : -1;
+  return {
+    zoom: 1 + kick * zoomAmount,
+    kick,
+    snare,
+    tilt: sign * snare * tiltAngle,
+    bounce: -kick * bouncePx,
+    step,
+  };
+}
+
+// Anime/comic glowing eye flare with sweeping light trail.
+export function drawEyeGlow(
+  ctx,
+  x,
+  y,
+  {
+    color = '#22ff88',
+    coreColor = '#ffffff',
+    radius = 18,
+    intensity = 1,
+    angle = -0.18,
+    trailLength = 54,
+    alpha = 1,
+  } = {},
+) {
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(radius) ||
+    radius <= 0 ||
+    !Number.isFinite(intensity) ||
+    intensity <= 0
+  ) {
+    return;
+  }
+  const power = clamp(intensity, 0, 2);
+  const baseAlpha = ctx.globalAlpha * clamp(alpha);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Number.isFinite(angle) ? angle : 0);
+
+  if (trailLength > 0) {
+    ctx.globalAlpha = baseAlpha * 0.42 * clamp(power);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 0.34);
+    ctx.lineTo(trailLength * power, 0);
+    ctx.lineTo(0, radius * 0.34);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const haloRadius = radius * (1.35 + power * 0.45);
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, haloRadius);
+  grad.addColorStop(0, coreColor);
+  grad.addColorStop(0.35, color);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = baseAlpha * 0.85 * clamp(power);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, haloRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  const armX = radius * 1.9 * power;
+  const armY = radius * 0.95 * power;
+  const thickness = Math.max(2, radius * 0.22);
+  ctx.globalAlpha = baseAlpha * clamp(power);
+  ctx.fillStyle = coreColor;
+  ctx.beginPath();
+  ctx.moveTo(-armX, 0);
+  ctx.lineTo(0, -thickness);
+  ctx.lineTo(armX, 0);
+  ctx.lineTo(0, thickness);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(0, -armY);
+  ctx.lineTo(thickness * 0.8, 0);
+  ctx.lineTo(0, armY);
+  ctx.lineTo(-thickness * 0.8, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(2, radius * 0.32), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Slanted 2-panel or 3-panel comic split-screen layout with crisp ink + accent gutters.
+export function drawSplitPanels(
+  ctx,
+  width,
+  height,
+  panels = [],
+  {
+    slant = 48,
+    borderColor = '#111111',
+    accentColor = '#ffe600',
+    borderWidth = 8,
+    accentWidth = 3,
+    padding = 0,
+  } = {},
+) {
+  if (!Array.isArray(panels) || !panels.length || width <= 0 || height <= 0) return;
+  const count = panels.length;
+  const left = padding;
+  const top = padding;
+  const right = width - padding;
+  const bottom = height - padding;
+  const innerW = Math.max(1, right - left);
+  const innerH = Math.max(1, bottom - top);
+  const halfSlant = Number.isFinite(slant) ? slant / 2 : 0;
+
+  const dividers = [];
+  for (let i = 1; i < count; i++) {
+    const midX = left + (innerW * i) / count;
+    dividers.push({ topX: midX + halfSlant, botX: midX - halfSlant });
+  }
+
+  for (let i = 0; i < count; i++) {
+    const x0Top = i === 0 ? left : dividers[i - 1].topX;
+    const x0Bot = i === 0 ? left : dividers[i - 1].botX;
+    const x1Top = i === count - 1 ? right : dividers[i].topX;
+    const x1Bot = i === count - 1 ? right : dividers[i].botX;
+    const minX = Math.min(x0Top, x0Bot);
+    const maxX = Math.max(x1Top, x1Bot);
+    const bounds = {
+      index: i,
+      x: minX,
+      y: top,
+      width: maxX - minX,
+      height: innerH,
+      centerX: (x0Top + x0Bot + x1Top + x1Bot) / 4,
+      centerY: top + innerH / 2,
+    };
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x0Top, top);
+    ctx.lineTo(x1Top, top);
+    ctx.lineTo(x1Bot, bottom);
+    ctx.lineTo(x0Bot, bottom);
+    ctx.closePath();
+    if (typeof ctx.clip === 'function') ctx.clip();
+    if (typeof panels[i] === 'function') panels[i](ctx, bounds);
+    ctx.restore();
+  }
+
+  if (dividers.length && borderWidth > 0) {
+    ctx.save();
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = borderWidth;
+    for (const div of dividers) {
+      ctx.beginPath();
+      ctx.moveTo(div.topX, top - borderWidth);
+      ctx.lineTo(div.botX, bottom + borderWidth);
+      ctx.stroke();
+    }
+    if (accentColor && accentWidth > 0) {
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = accentWidth;
+      for (const div of dividers) {
+        ctx.beginPath();
+        ctx.moveTo(div.topX, top - borderWidth);
+        ctx.lineTo(div.botX, bottom + borderWidth);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+}

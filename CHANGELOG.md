@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.2] - 2027-01-02
+
+Recursive Self-Improvement (RSI) release distilling real-world MV production fixes, groove physics, and automated motion/luma QA back into the core arsenal.
+
+- **Fixed FFmpeg `aevalsrc` Comma-Escaping & Expanded SFX Pack to 13 Sounds (`cli/lib/sfx.mjs`)**: Added `escapeLavfiExpr` so `between(t,a,b)` recipes (`shutter`, `sparkle`, `coin`) never break under FFmpeg lavfi parsing, and promoted 5 battle-tested comedy/rap Foley presets (`tear`, `thump`, `spring`, `clang`, `coin`) into the built-in pack.
+- **Band-Split Kick & Snare Transient Extraction (`cli/lib/beats.mjs`, `schema_version: 2`)**: Upgraded `beats` with zero-dep FFmpeg band-split detection (`kicks` at `<=130 Hz`, `snares` at `1.5–6 kHz`) alongside `beats`, `strong_beats`, and `phrases` to lock 60fps cuts onto true Trap/rap drum grooves without BPM drift.
+- **Zero-Dep Video Motion & Luma Audit (`cli/lib/video-audit.mjs`, `validate --audit`)**: Automatically scans rendered MP4s at `160×90` greyscale in pure Node.js + FFmpeg to flag near-black frames, unintended stalled/frozen runs (`>= 0.4s`), harsh full-screen invert/strobe spikes, and overly dark average luminance (`mean_luma`).
+- **New Groove & Comic Canvas Primitives (`cli/runtime/juice.mjs`, `src/drawing.js`)**: Added `beatBounce` (1-line Kick zoom + alternating Snare head-nod physics), `drawEyeGlow` (anime eye flare + sweeping light trail), and `drawSplitPanels` (slanted 2/3-panel comic split-screen with ink + accent borders).
+- **Codified 4 Battle-Proven Taste Rules (`agents/video-reviewer.md`, `mv-craft.md`, `arsenal.md`)**: Banned harsh full-screen `difference` freeze strobes, required escalating comedy worlds + all-star callbacks across repeated choruses, enforced bright high-saturation comedy luminance discipline, and mandated frame-1 reference-photo identity checks (hair highlights, jersey markings, shoes).
+
 ## [0.2.1] - 2027-01-01
 
 Leaner plugin architecture (3 focused skills + Review & Taste Critic) and battle-tested CLI tools distilled from real MV production.

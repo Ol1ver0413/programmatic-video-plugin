@@ -8,7 +8,7 @@
 
 <br/>
 
-[![v0.2.1](https://img.shields.io/badge/v0.2.1-Arsenal-B45309?style=flat-square&labelColor=27272A)](CHANGELOG.md)
+[![v0.2.2](https://img.shields.io/badge/v0.2.2-Arsenal-B45309?style=flat-square&labelColor=27272A)](CHANGELOG.md)
 [![60fps HD](https://img.shields.io/badge/Canvas-1280×720%20@%2060fps-047857?style=flat-square&labelColor=27272A)](#whats-inside)
 [![Plugin](https://img.shields.io/badge/Plugin-3%20Skills%20%2B%201%20Subagent-6D28D9?style=flat-square&labelColor=27272A)](#whats-inside)
 [![Douyin 47421190572](https://img.shields.io/badge/Douyin-47421190572-FE2C55?style=flat-square&labelColor=27272A)](https://www.douyin.com/search/47421190572?type=user)
@@ -36,7 +36,7 @@
 | :--- | :--- | :--- |
 | **3&nbsp;Skills** | [`using-programmatic-video`](skills/using-programmatic-video/SKILL.md) · [`producing-video`](skills/producing-video/SKILL.md) · [`reviewing-video`](skills/reviewing-video/SKILL.md) | 1-page shot sheet, 60fps hybrid HD scene building & polish ([hook](hooks/session-start.mjs) auto-loads entry) |
 | **1&nbsp;Subagent** | [`video-reviewer`](agents/video-reviewer.md) *(Review + Taste Critic)* | Independent critic catching halos, tofu glyphs, vocal lag, pose fatigue & weak gags |
-| **Local&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | Sheet cut+matte, BPM/phrases, 13 arcade WAVs, 60fps Web Audio studio, `-12 LUFS` H.264 & glyph QA |
+| **Local&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | Sheet cut+matte, Kick/Snare beats, 13 arcade WAVs, 60fps Web Audio studio, `-12 LUFS` H.264 & motion/glyph QA |
 
 ---
 
@@ -69,7 +69,7 @@ Load the plugin in Codex or Claude Code ([setup guide](docs/getting-started.md))
 - **Sheet slice + matte**: `programmatic-video slice --input sheet.png --grid 4x2 --names ... --out assets/poses --matte --trim --force`
 - **Master & audit**: `programmatic-video render --project . --master --no-stills` · `programmatic-video validate --project . --input output/video.mp4 --audit`
 - **Preview keys**: `Space` play/pause · `←/→` frame step · `L` loop · `S` 0.5×/1× · `M` mark note
-- **Canvas primitives (`src/drawing.js`)**: `juice.mjs` (shockwave, hit-stop, shake, knockback) · `comic-hud.mjs` (flipping bubbles, HP/combo HUD, captions) · `staging.mjs` (`drawCrispSprite`, pop-ins)
+- **Canvas primitives (`src/drawing.js`)**: `juice.mjs` (`beatBounce`, `drawEyeGlow`, `drawSplitPanels`, shockwave, hit-stop, shake, knockback) · `comic-hud.mjs` (flipping bubbles, HP/combo HUD, captions) · `staging.mjs` (`drawCrispSprite`, pop-ins)
 
 </details>
 

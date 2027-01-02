@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
-  <title id="title">Programmatic Video — Arsenal v0.2.1 Architecture</title>
+  <title id="title">Programmatic Video — Arsenal v0.2.2 Architecture</title>
   <desc id="desc">An editable audiovisual arsenal plugin for AI coding agents: 3 focused skills, a session hook, and an independent Review and Taste Critic agent above three zero-dependency pillars (Media CLI, Hybrid HD Canvas Runtime, Director Studio and Mastered Export).</desc>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -46,7 +46,7 @@
   <!-- Header -->
   <text x="40" y="64" class="sans title">Programmatic Video</text>
   <rect x="308" y="42" width="132" height="26" rx="13" fill="#ffdf48"/>
-  <text x="374" y="59" text-anchor="middle" class="mono badge" fill="#131826">ARSENAL 0.2.1</text>
+  <text x="374" y="59" text-anchor="middle" class="mono badge" fill="#131826">ARSENAL 0.2.2</text>
   <text x="40" y="88" class="sans subtitle">Plugin (3 Skills + Hook + Review &amp; Taste Critic) + Zero-Dep CLI — Built to make fun, punchy 60fps videos.</text>
 
   <!-- Top Right Spec Pills -->
@@ -89,7 +89,7 @@
   <text x="122" y="394" class="sans itemVal">Edge-flood cutout &amp; white-halo audit</text>
 
   <text x="62" y="422" class="mono itemKeyGold">beats</text>
-  <text x="122" y="422" class="sans itemVal">BPM, strong onsets &amp; vocal phrases</text>
+  <text x="122" y="422" class="sans itemVal">BPM, Kick/Snare split &amp; vocal phrases</text>
 
   <text x="62" y="450" class="mono itemKeyGold">sfx</text>
   <text x="122" y="450" class="sans itemVal">13 procedural arcade/comic WAVs</text>
@@ -133,7 +133,7 @@
   <text x="902" y="394" class="sans itemVal">RGBA pipe + --master (-12 LUFS mix)</text>
 
   <text x="826" y="422" class="mono itemKeyOrange">validate</text>
-  <text x="902" y="422" class="sans itemVal">Decode + --audit (font glyphs + halo)</text>
+  <text x="902" y="422" class="sans itemVal">Decode + --audit (glyph, halo &amp; motion)</text>
 
   <text x="826" y="450" class="mono itemKeyOrange">frames</text>
   <text x="902" y="450" class="sans itemVal">Contact sheets for Taste Critic QA</text>

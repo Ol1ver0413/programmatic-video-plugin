@@ -1,6 +1,6 @@
 {
   "name": "programmatic-video",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Agent-led video creation: brainstorm, plan, build moving drafts, review and learn.",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",

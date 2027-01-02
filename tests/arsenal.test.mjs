@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   analyzeBeats,
   detectBeatsFromPcm,
+  detectBandOnsetsFromPcm,
   matteImage,
   matteRgbaPixels,
   auditHaloPixels,
@@ -16,7 +17,9 @@ import {
   parseGrid,
   parseFontCodepoints,
   auditProjectQuality,
+  analyzeGreyscaleFrames,
   generateSfxPack,
+  escapeLavfiExpr,
   SFX_RECIPES,
   activeSfx,
   buildAudioMixArgs,
@@ -34,6 +37,9 @@ import {
   confettiBurst,
   speedLines,
   flashOverlay,
+  beatBounce,
+  drawEyeGlow,
+  drawSplitPanels,
   createTheme,
   wrapLines,
   drawSpeechBubble,
@@ -93,6 +99,7 @@ function mockCtx() {
     ellipse: noop('ellipse'),
     rect: noop('rect'),
     roundRect: noop('roundRect'),
+    clip: noop('clip'),
     fill: noop('fill'),
     stroke: noop('stroke'),
     fillRect: noop('fillRect'),
@@ -138,6 +145,27 @@ test('juice, comic-hud, staging and easing primitives handle edge cases, themes 
   confettiBurst(ctx, 300, 100, 0.4, { count: 12 });
   speedLines(ctx, 1280, 720, 1.2, { count: 10 });
   flashOverlay(ctx, 1280, 720, 0.04);
+
+  // v0.2.2: beatBounce, drawEyeGlow, drawSplitPanels
+  const bounceKick = beatBounce(1.02, { kicks: [1.0, 1.5], snares: [1.25, 1.75] });
+  assert.ok(bounceKick.zoom > 1.02 && bounceKick.kick > 0.6 && bounceKick.bounce < -5);
+  const bounceSnare0 = beatBounce(1.27, { kicks: [1.0, 1.5], snares: [1.25, 1.75] });
+  const bounceSnare1 = beatBounce(1.77, { kicks: [1.0, 1.5], snares: [1.25, 1.75] });
+  assert.ok(bounceSnare0.tilt > 0 && bounceSnare1.tilt < 0);
+  assert.ok(beatBounce(0.02, null, { fallbackBpm: 145 }).zoom > 1.02);
+  drawEyeGlow(ctx, 420, 260, { color: '#22ff88', intensity: 1.2, trailLength: 60 });
+  const panelIndices = [];
+  drawSplitPanels(ctx, 1280, 720, [
+    (pctx, b) => {
+      panelIndices.push(b.index);
+      pctx.fillRect(b.x, b.y, b.width, b.height);
+    },
+    (pctx, b) => panelIndices.push(b.index),
+    (pctx, b) => panelIndices.push(b.index),
+  ]);
+  assert.deepEqual(panelIndices, [0, 1, 2]);
+  assert.equal(escapeLavfiExpr('between(t,0.06,0.16)'), 'between(t\\,0.06\\,0.16)');
+  assert.equal(escapeLavfiExpr('between(t\\,0.06\\,0.16)'), 'between(t\\,0.06\\,0.16)');
 
   for (const tail of ['bottom-left', 'bottom-right', 'bottom', 'left', 'right', 'none']) {
     drawSpeechBubble(ctx, '', {
@@ -270,6 +298,30 @@ test('beat detector finds regular pulses, estimates BPM, and rejects pure silenc
     detected.estimated_bpm >= 115 && detected.estimated_bpm <= 125,
     `Expected ~120 BPM, got ${detected.estimated_bpm}`,
   );
+  const bandHits = detectBandOnsetsFromPcm(pcm, { sampleRate });
+  assert.ok(bandHits.length >= 6, `Expected >= 6 band onsets, got ${bandHits.length}`);
+});
+
+test('analyzeGreyscaleFrames catches black frames, harsh invert strobe spikes, and stalled runs', () => {
+  const w = 16;
+  const h = 9;
+  const frameSize = w * h;
+  const fps = 10;
+  const totalFrames = 20;
+  const raw = Buffer.alloc(frameSize * totalFrames);
+  for (let f = 0; f < totalFrames; f++) {
+    let val = 120 + (f % 3) * 10;
+    if (f === 0) val = 2; // dark frame
+    if (f === 2) val = 240; // harsh flash spike (+110 luma)
+    if (f >= 4 && f <= 10) val = 90; // 7 frozen frames = 0.7s >= 0.4s stalled run
+    raw.fill(val, f * frameSize, (f + 1) * frameSize);
+  }
+  const report = analyzeGreyscaleFrames(raw, w, h, fps);
+  assert.equal(report.frames_checked, totalFrames);
+  assert.equal(report.dark_frames, 1);
+  assert.ok(report.harsh_flash_frames >= 1);
+  assert.equal(report.stalled_runs.length, 1);
+  assert.equal(report.stalled_runs[0].start_frame, 4);
 });
 
 test(
@@ -296,11 +348,14 @@ test(
     assert.deepEqual([verticalProject.width, verticalProject.height, verticalProject.fps], [720, 1280, 60]);
     assert.deepEqual([classicProject.logicalWidth, classicProject.logicalHeight, classicProject.fps], [320, 180, 30]);
 
-    // SFX synthesis + --force overwrite
+    // SFX synthesis (all 13 recipes including comma-escaped shutter/sparkle/coin + new comedy presets) + --force overwrite
     const sfxDir = path.join(hdDir, 'assets/sfx');
-    const sfxResult = await generateSfxPack({ out: sfxDir, sounds: 'impact,pop,kick' });
-    assert.equal(sfxResult.count, 3);
-    assert.ok(Object.keys(SFX_RECIPES).includes('bell'));
+    const sfxResult = await generateSfxPack({ out: sfxDir });
+    assert.equal(sfxResult.count, 13);
+    assert.equal(Object.keys(SFX_RECIPES).length, 13);
+    for (const expected of ['shutter', 'sparkle', 'tear', 'thump', 'spring', 'clang', 'coin']) {
+      assert.ok(Object.keys(SFX_RECIPES).includes(expected));
+    }
     await assert.rejects(generateSfxPack({ out: sfxDir, sounds: 'pop' }), /overwrite/);
     assert.equal((await generateSfxPack({ out: sfxDir, sounds: 'pop', force: true })).count, 1);
 
@@ -396,8 +451,13 @@ test(
     ]);
     const mixedProbe = probe(outMp4);
     assert.ok(mixedProbe.streams.some((s) => s.codec_type === 'audio'));
-    const checked = await validateMedia(hdDir, { input: 'output/video.mp4' });
+    const checked = await validateMedia(hdDir, { input: 'output/video.mp4', audit: true });
     assert.equal(checked.ok, true, JSON.stringify(checked.errors));
+    assert.ok(checked.checks.includes('motion'));
+    const savedReport = JSON.parse(await readFile(path.join(hdDir, checked.report), 'utf8'));
+    assert.equal(savedReport.checks.motion.frames_checked, 20);
+    assert.ok(savedReport.checks.motion.dark_frames > 0);
+    assert.ok(savedReport.warnings.some((w) => w.includes('near-black')));
 
     // v0.2.1: sliceSheet 2x2 grid + matte + trim + halo audit
     const sheetW = 32,
@@ -478,7 +538,12 @@ test(
     assert.ok(masterMix.filterArgs[1].includes('loudnorm=I=-12:TP=-2:LRA=7'));
     assert.ok(masterMix.mapArgs.includes('256k'));
     const beatsJson = JSON.parse(await readFile(beatsFile, 'utf8'));
+    assert.equal(beatsJson.schema_version, 2);
     assert.ok(Array.isArray(beatsJson.phrases));
+    assert.ok(Array.isArray(beatsJson.kicks));
+    assert.ok(Array.isArray(beatsJson.snares));
+    assert.equal(beatsJson.kick_count, beatsJson.kicks.length);
+    assert.equal(beatsJson.snare_count, beatsJson.snares.length);
     // Verify vocal-length phrase segmentation on two 0.4s bursts separated by 0.5s silence
     const phrasePcm = Buffer.alloc(16000 * 2 * 2);
     for (let i = 0; i < 16000 * 2; i++) {

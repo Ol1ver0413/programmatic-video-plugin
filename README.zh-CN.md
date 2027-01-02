@@ -8,7 +8,7 @@
 
 <br/>
 
-[![v0.2.1](https://img.shields.io/badge/v0.2.1-%E6%AD%A6%E5%99%A8%E5%BA%93-B45309?style=flat-square&labelColor=27272A)](CHANGELOG.md)
+[![v0.2.2](https://img.shields.io/badge/v0.2.2-%E6%AD%A6%E5%99%A8%E5%BA%93-B45309?style=flat-square&labelColor=27272A)](CHANGELOG.md)
 [![60fps HD](https://img.shields.io/badge/Canvas-1280×720%20@%2060fps-047857?style=flat-square&labelColor=27272A)](#核心组成)
 [![Plugin](https://img.shields.io/badge/Plugin-3%20Skills%20%2B%201%20Subagent-6D28D9?style=flat-square&labelColor=27272A)](#核心组成)
 [![抖音 47421190572](https://img.shields.io/badge/%E6%8A%96%E9%9F%B3-47421190572-FE2C55?style=flat-square&labelColor=27272A)](https://www.douyin.com/search/47421190572?type=user)
@@ -36,7 +36,7 @@
 | :--- | :--- | :--- |
 | **3&nbsp;个&nbsp;Skill** | [`using-programmatic-video`](skills/using-programmatic-video/SKILL.md) · [`producing-video`](skills/producing-video/SKILL.md) · [`reviewing-video`](skills/reviewing-video/SKILL.md) | 一页纸歌词分镜、60fps 高清编排与审片精修（[Session Hook](hooks/session-start.mjs) 自动引导） |
 | **1&nbsp;个&nbsp;Subagent** | [`video-reviewer`](agents/video-reviewer.md) *（Review + Taste 毒舌审美官）* | 独立只读子代理，同步把关白边/缺字/卡点与动作复读、人物神韵、喜剧密度 |
-| **本地&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | 拼图切抠、BPM 与人声乐句、13 种音效、60fps 带声看片台、`-12 LUFS` 母带与缺字/白边体检 |
+| **本地&nbsp;CLI** | `init` · `beats` · `slice` · `matte` · `sfx` · `preview` · `render --master` · `frames` · `validate --audit` | 拼图切抠、Kick/Snare 分频鼓点、13 种音效、60fps 带声看片台、`-12 LUFS` 母带与缺字/亮度/卡顿体检 |
 
 ---
 
@@ -69,7 +69,7 @@ programmatic-video doctor
 - **拼图一键切抠**：`programmatic-video slice --input sheet.png --grid 4x2 --names ... --out assets/poses --matte --trim --force`
 - **响度母带与体检**：`programmatic-video render --project . --master --no-stills` · `programmatic-video validate --project . --input output/video.mp4 --audit`
 - **看片台快捷键**：`Space` 播停 · `←/→` 逐帧 · `L` 循环 · `S` 0.5×/1× · `M` 记时间点
-- **高清原语（`src/drawing.js`）**：`juice.mjs`（冲击波/顿帧/震屏/抛飞）· `comic-hud.mjs`（反转气泡/血条/连击/字幕）· `staging.mjs`（锐利像素/探头）
+- **高清原语（`src/drawing.js`）**：`juice.mjs`（`beatBounce` 鼓点摇头 / 眼芒 / 斜切分屏 / 冲击波 / 顿帧 / 震屏）· `comic-hud.mjs`（反转气泡/血条/连击/字幕）· `staging.mjs`（锐利像素/探头）
 
 </details>
 

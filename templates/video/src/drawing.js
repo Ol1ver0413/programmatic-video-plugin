@@ -33,6 +33,9 @@ export {
   confettiBurst,
   speedLines,
   flashOverlay,
+  beatBounce,
+  drawEyeGlow,
+  drawSplitPanels,
 } from '../tools/juice.mjs';
 export {
   createTheme,
