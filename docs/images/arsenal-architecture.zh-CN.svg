@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
-  <title id="title">Programmatic Video — 视听武器库 0.2.1 架构图</title>
+  <title id="title">Programmatic Video — 视听武器库 0.2.2 架构图</title>
   <desc id="desc">面向 AI Coding Agent 的可编辑视听武器库插件：3 个精干 Skill + Session Hook + 独立 Review &amp; Taste 毒舌审美官，搭配零依赖媒体 CLI、高清混合运行时与母带验收导出。</desc>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -46,7 +46,7 @@
   <!-- Header -->
   <text x="40" y="64" class="sans title">Programmatic Video</text>
   <rect x="308" y="42" width="136" height="26" rx="13" fill="#ffdf48"/>
-  <text x="376" y="59" text-anchor="middle" class="sans badge" fill="#131826">视听武器库 0.2.1</text>
+  <text x="376" y="59" text-anchor="middle" class="sans badge" fill="#131826">视听武器库 0.2.2</text>
   <text x="40" y="88" class="sans subtitle">Plugin（3 个精干 Skill + Hook + 毒舌审美官）+ 零依赖 CLI —— 专为做好玩、爆梗、卡点的 60fps 视频而生。</text>
 
   <!-- Top Right Spec Pills -->
@@ -89,7 +89,7 @@
   <text x="122" y="394" class="sans itemVal">边缘泛洪抠图（保白眼珠 + 白边检测）</text>
 
   <text x="62" y="422" class="mono itemKeyGold">beats</text>
-  <text x="122" y="422" class="sans itemVal">自动提取 BPM、重拍与人声乐句分段</text>
+  <text x="122" y="422" class="sans itemVal">BPM、Kick/Snare 分频与人声乐句</text>
 
   <text x="62" y="450" class="mono itemKeyGold">sfx</text>
   <text x="122" y="450" class="sans itemVal">一键合成 13 种街机/漫画打击音效</text>
@@ -133,7 +133,7 @@
   <text x="902" y="394" class="sans itemVal">RGBA 直推 + --master（-12 LUFS 母带）</text>
 
   <text x="826" y="422" class="mono itemKeyOrange">validate</text>
-  <text x="902" y="422" class="sans itemVal">解码 + --audit（扫缺字豆腐块/白边）</text>
+  <text x="902" y="422" class="sans itemVal">解码 + --audit（缺字/白边/亮度卡顿）</text>
 
   <text x="826" y="450" class="mono itemKeyOrange">frames</text>
   <text x="902" y="450" class="sans itemVal">导出抽帧拼图交给审美官逐帧毒舌审</text>
